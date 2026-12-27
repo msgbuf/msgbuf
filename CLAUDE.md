@@ -40,6 +40,22 @@ mvn test -pl de.haumacher.msgbuf.generator -Dtest=test.hierarchy.TestHierarchy
 java -jar de.haumacher.msgbuf.generator/target/msgbuf-generator-*-full.jar <proto-files>
 ```
 
+## Working method
+
+The method is the personal skills `dev-workflow` and `spec-round` (`~/.claude/skills/`); the
+repository has no skills of its own. What they take from this project:
+
+- **Work queue**: the issues of `msgbuf/msgbuf`. A generator crash or generated code that does not compile comes first. A report is reduced to a `.proto` file and run through the built generator, always with `-out <scratch>` (without it, the output root follows from the `package` and stray files appear in the tree).
+- **Pull requests**: work goes through a branch (`fix/issue-<n>-<slug>`, `feature/...`) and a pull request. **Merge it yourself** with a merge commit once probe review and gate are green; stacked ones bottom-up, each retargeted to `main` first. Stop only at an open design question. `gh pr view`/`edit` may fail with a "Projects (classic)" error: use `--json` or `gh api`.
+- **Gate**: `mvn clean install`. If the output of the generator changed, regenerate all checked-in test sources and build again; they are golden files, and every line of their diff must be explained by the change:
+  `cd de.haumacher.msgbuf.generator; for p in $(find src/test/java -name '*.proto'); do java -jar target/msgbuf-generator-*-full.jar -out src/test/java $p; done`
+  (five `Map types not supported in XML` errors and one `Duplicate index` notice are expected). `-Dmsgbuf.ts.update=true` rewrites the TypeScript golden files and passes by construction: review the diff and run again without it. A change of the Maven plugin also needs `mvn install -Prun-its -pl msgbuf-generator-maven-plugin`.
+- **One writer at a time**: `MessageGenerator.java`, `ast/proto.proto`, `parser/protobuf.jj` and the checked-in test sources.
+- **The wire formats are a contract** with peers of other versions. A change of what is written needs an explicit decision, notes in README and CHANGELOG, and readers that accept the old form. The Java writer is the reference for the Dart and TypeScript targets.
+- **Generated code compiles for every combination of options.** Invalid input gets an error naming file and definition, never broken code. Probe with deep inheritance, imports across files, `@Nullable`, `repeated`, `map`, and the `No...` options.
+- **Records**: every visible change has an entry in `CHANGELOG.md` under the next version, new syntax and options are in the README.
+- **Releases are the user's**: never run `release:*`, push a `msgbuf-api-*` tag or change a version number.
+
 ## Generator Pipeline
 
 The code generation follows a 4-stage pipeline in `Generator.main()`:
