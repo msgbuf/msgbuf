@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.4.0
+
+### Bug Fixes
+- **Lists of texts in XML format** (#49): A `repeated` field of type `string` or `json` (or of an enum with a comma in
+  the `@Name` of a constant) keeps its values in XML format, whatever they contain. Before, values with a comma were
+  split, blanks next to a separator, trailing empty strings and line breaks were lost, a list of one empty string was
+  read as empty list, and reading a JSON array or object with several entries failed. **Wire format change:** a list
+  that does not survive the comma-separated attribute is written as element with a `<value>` element per entry (see
+  README, "XML format"). All other lists are written as before, and the readers accept all forms. Readers up to 1.3.1
+  fail at the new form.
+
 ## 1.3.1
 
 ### Bug Fixes

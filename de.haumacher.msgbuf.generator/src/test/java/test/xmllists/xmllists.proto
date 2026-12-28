@@ -1,0 +1,30 @@
+syntax = "msgbuf";
+
+/**
+ * Lists whose values do not survive the attribute form in XML format (issue #49).
+ */
+package test.xmllists.data;
+
+enum Mode {
+	PLAIN;
+
+	/** A protocol name that would be split in the attribute form. */
+	@Name("on, off")
+	SWITCHED;
+}
+
+message Base {
+	repeated string names;
+	repeated json values;
+	@XmlName("other")
+	repeated string renamed;
+	@Nullable repeated string optional;
+	repeated Mode modes;
+	repeated int32 numbers;
+}
+
+message Derived extends Base {
+	string id;
+	repeated string tags;
+	repeated Derived children;
+}
