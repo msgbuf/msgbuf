@@ -22,13 +22,13 @@ public interface Derived extends test.xmllists.data.Base {
 	String CHILDREN__PROP = "children";
 
 	/** Identifier for the property {@link #getId()} in binary format. */
-	static final int ID__ID = 7;
+	static final int ID__ID = 8;
 
 	/** Identifier for the property {@link #getTags()} in binary format. */
-	static final int TAGS__ID = 8;
+	static final int TAGS__ID = 9;
 
 	/** Identifier for the property {@link #getChildren()} in binary format. */
-	static final int CHILDREN__ID = 9;
+	static final int CHILDREN__ID = 10;
 
 	String getId();
 
@@ -106,6 +106,9 @@ public interface Derived extends test.xmllists.data.Base {
 
 	@Override
 	test.xmllists.data.Derived addNumber(int value);
+
+	@Override
+	test.xmllists.data.Derived setLabel(String value);
 
 	/** Reads a new instance from the given reader. */
 	static test.xmllists.data.Derived readDerived(de.haumacher.msgbuf.json.JsonReader in) throws java.io.IOException {

@@ -239,6 +239,9 @@ A field of a primitive or enum type is written as attribute, a reference to a me
 attribute or element is derived from the field name (`myProp` becomes `my-prop`), see `@XmlName` and
 `option NoXmlNames`. The readers also accept the value of an attribute as text of an element with the same name.
 
+A `string` with a line break or tab is written as such an element, since XML parsers normalize them to blanks in
+attributes (a carriage return is read as line feed also from an element).
+
 The values of a `repeated` field of a primitive or enum type are separated by commas:
 
 ```xml

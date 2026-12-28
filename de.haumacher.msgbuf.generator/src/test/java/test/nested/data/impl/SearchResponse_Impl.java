@@ -307,8 +307,12 @@ public class SearchResponse_Impl extends de.haumacher.msgbuf.data.AbstractDataOb
 
 		/** Serializes all fields that are written as XML attributes. */
 		protected void writeAttributes(javax.xml.stream.XMLStreamWriter out) throws javax.xml.stream.XMLStreamException {
-			out.writeAttribute(URL__XML_ATTR, getUrl());
-			out.writeAttribute(TITLE__XML_ATTR, getTitle());
+			if (internalIsXmlTextAttribute(getUrl())) {
+				out.writeAttribute(URL__XML_ATTR, getUrl());
+			}
+			if (internalIsXmlTextAttribute(getTitle())) {
+				out.writeAttribute(TITLE__XML_ATTR, getTitle());
+			}
 			{
 				java.util.List<String> texts = getSnippets().stream().map(x -> String.valueOf(x)).collect(java.util.stream.Collectors.toList());
 				if (internalIsXmlTextListAttribute(texts)) {
@@ -319,6 +323,16 @@ public class SearchResponse_Impl extends de.haumacher.msgbuf.data.AbstractDataOb
 
 		/** Serializes all fields that are written as XML elements. */
 		protected void writeElements(javax.xml.stream.XMLStreamWriter out) throws javax.xml.stream.XMLStreamException {
+			if (!internalIsXmlTextAttribute(getUrl())) {
+				out.writeStartElement(URL__XML_ATTR);
+				out.writeCharacters(getUrl());
+				out.writeEndElement();
+			}
+			if (!internalIsXmlTextAttribute(getTitle())) {
+				out.writeStartElement(TITLE__XML_ATTR);
+				out.writeCharacters(getTitle());
+				out.writeEndElement();
+			}
 			{
 				java.util.List<String> texts = getSnippets().stream().map(x -> String.valueOf(x)).collect(java.util.stream.Collectors.toList());
 				if (!internalIsXmlTextListAttribute(texts)) {
@@ -412,10 +426,15 @@ public class SearchResponse_Impl extends de.haumacher.msgbuf.data.AbstractDataOb
 			}
 		}
 
+		/** Whether the given text can be read back from an attribute value, where line breaks and tabs are normalized to blanks. */
+		private static boolean internalIsXmlTextAttribute(String text) {
+			return text == null || (text.indexOf('\n') < 0 && text.indexOf('\r') < 0 && text.indexOf('\t') < 0);
+		}
+
 		/** Whether the given values can be read back from a comma-separated attribute value. */
 		private static boolean internalIsXmlTextListAttribute(java.util.List<String> texts) {
 			String value = String.join(", ", texts);
-			return value.indexOf('\n') < 0 && value.indexOf('\r') < 0 && value.indexOf('\t') < 0 && texts.equals(internalSplitXmlTextList(value));
+			return internalIsXmlTextAttribute(value) && texts.equals(internalSplitXmlTextList(value));
 		}
 
 		private static java.util.List<String> internalSplitXmlTextList(String value) {

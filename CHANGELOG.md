@@ -10,6 +10,10 @@
   that does not survive the comma-separated attribute is written as element with a `<value>` element per entry (see
   README, "XML format"). All other lists are written as before, and the readers accept all forms. Readers up to 1.3.1
   fail at the new form.
+- **Line breaks in XML format** (#56): Line breaks and tabs in a `string` field are kept in XML format. Before, they were
+  read back as blanks, since every XML parser normalizes them in attributes. **Wire format change:** a string with a
+  line break or tab is written as element with the name of the field instead of an attribute. All readers understand
+  this form, also those of earlier versions. All other strings are written as before.
 
 ## 1.3.1
 

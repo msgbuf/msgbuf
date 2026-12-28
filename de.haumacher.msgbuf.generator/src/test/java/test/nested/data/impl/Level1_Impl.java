@@ -176,12 +176,18 @@ public class Level1_Impl extends de.haumacher.msgbuf.data.AbstractDataObject imp
 
 			/** Serializes all fields that are written as XML attributes. */
 			protected void writeAttributes(javax.xml.stream.XMLStreamWriter out) throws javax.xml.stream.XMLStreamException {
-				out.writeAttribute(LABEL__XML_ATTR, getLabel());
+				if (internalIsXmlTextAttribute(getLabel())) {
+					out.writeAttribute(LABEL__XML_ATTR, getLabel());
+				}
 			}
 
 			/** Serializes all fields that are written as XML elements. */
 			protected void writeElements(javax.xml.stream.XMLStreamWriter out) throws javax.xml.stream.XMLStreamException {
-				// No element fields.
+				if (!internalIsXmlTextAttribute(getLabel())) {
+					out.writeStartElement(LABEL__XML_ATTR);
+					out.writeCharacters(getLabel());
+					out.writeEndElement();
+				}
 			}
 
 			/** Creates a new {@link test.nested.data.Level1.Level2.Node} and reads properties from the content (attributes and inner tags) of the currently open element in the given {@link javax.xml.stream.XMLStreamReader}. */
@@ -260,6 +266,11 @@ public class Level1_Impl extends de.haumacher.msgbuf.data.AbstractDataObject imp
 						case javax.xml.stream.XMLStreamConstants.END_ELEMENT: if (level == 0) { return; } else { level--; break; }
 					}
 				}
+			}
+
+			/** Whether the given text can be read back from an attribute value, where line breaks and tabs are normalized to blanks. */
+			private static boolean internalIsXmlTextAttribute(String text) {
+				return text == null || (text.indexOf('\n') < 0 && text.indexOf('\r') < 0 && text.indexOf('\t') < 0);
 			}
 
 		}
@@ -1100,14 +1111,20 @@ public class Level1_Impl extends de.haumacher.msgbuf.data.AbstractDataObject imp
 			@Override
 			protected void writeAttributes(javax.xml.stream.XMLStreamWriter out) throws javax.xml.stream.XMLStreamException {
 				super.writeAttributes(out);
-				out.writeAttribute(TITLE__XML_ATTR, getTitle());
+				if (internalIsXmlTextAttribute(getTitle())) {
+					out.writeAttribute(TITLE__XML_ATTR, getTitle());
+				}
 			}
 
 			/** Serializes all fields that are written as XML elements. */
 			@Override
 			protected void writeElements(javax.xml.stream.XMLStreamWriter out) throws javax.xml.stream.XMLStreamException {
 				super.writeElements(out);
-				// No element fields.
+				if (!internalIsXmlTextAttribute(getTitle())) {
+					out.writeStartElement(TITLE__XML_ATTR);
+					out.writeCharacters(getTitle());
+					out.writeEndElement();
+				}
 			}
 
 			/** Creates a new {@link test.nested.data.Level1.Level2.Root} and reads properties from the content (attributes and inner tags) of the currently open element in the given {@link javax.xml.stream.XMLStreamReader}. */
@@ -1141,6 +1158,11 @@ public class Level1_Impl extends de.haumacher.msgbuf.data.AbstractDataObject imp
 						super.readFieldXmlElement(in, localName);
 					}
 				}
+			}
+
+			/** Whether the given text can be read back from an attribute value, where line breaks and tabs are normalized to blanks. */
+			private static boolean internalIsXmlTextAttribute(String text) {
+				return text == null || (text.indexOf('\n') < 0 && text.indexOf('\r') < 0 && text.indexOf('\t') < 0);
 			}
 
 			@Override

@@ -210,12 +210,18 @@ public class A_Impl extends de.haumacher.msgbuf.data.AbstractDataObject implemen
 
 	/** Serializes all fields that are written as XML attributes. */
 	protected void writeAttributes(javax.xml.stream.XMLStreamWriter out) throws javax.xml.stream.XMLStreamException {
-		out.writeAttribute(X_1__XML_ATTR, getX1());
+		if (internalIsXmlTextAttribute(getX1())) {
+			out.writeAttribute(X_1__XML_ATTR, getX1());
+		}
 	}
 
 	/** Serializes all fields that are written as XML elements. */
 	protected void writeElements(javax.xml.stream.XMLStreamWriter out) throws javax.xml.stream.XMLStreamException {
-		// No element fields.
+		if (!internalIsXmlTextAttribute(getX1())) {
+			out.writeStartElement(X_1__XML_ATTR);
+			out.writeCharacters(getX1());
+			out.writeEndElement();
+		}
 	}
 
 	/** Creates a new {@link test.transientprops.data.A} and reads properties from the content (attributes and inner tags) of the currently open element in the given {@link javax.xml.stream.XMLStreamReader}. */
@@ -279,6 +285,11 @@ public class A_Impl extends de.haumacher.msgbuf.data.AbstractDataObject implemen
 				case javax.xml.stream.XMLStreamConstants.END_ELEMENT: if (level == 0) { return; } else { level--; break; }
 			}
 		}
+	}
+
+	/** Whether the given text can be read back from an attribute value, where line breaks and tabs are normalized to blanks. */
+	private static boolean internalIsXmlTextAttribute(String text) {
+		return text == null || (text.indexOf('\n') < 0 && text.indexOf('\r') < 0 && text.indexOf('\t') < 0);
 	}
 
 }

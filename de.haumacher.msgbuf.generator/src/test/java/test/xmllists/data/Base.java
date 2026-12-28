@@ -42,6 +42,9 @@ public interface Base extends de.haumacher.msgbuf.data.DataObject, de.haumacher.
 	/** @see #getNumbers() */
 	String NUMBERS__PROP = "numbers";
 
+	/** @see #getLabel() */
+	String LABEL__PROP = "label";
+
 	/** Identifier for the property {@link #getNames()} in binary format. */
 	static final int NAMES__ID = 1;
 
@@ -59,6 +62,9 @@ public interface Base extends de.haumacher.msgbuf.data.DataObject, de.haumacher.
 
 	/** Identifier for the property {@link #getNumbers()} in binary format. */
 	static final int NUMBERS__ID = 6;
+
+	/** Identifier for the property {@link #getLabel()} in binary format. */
+	static final int LABEL__ID = 7;
 
 	/** The type code of this instance. */
 	TypeKind kind();
@@ -169,6 +175,13 @@ public interface Base extends de.haumacher.msgbuf.data.DataObject, de.haumacher.
 	 * Removes a value from the {@link #getNumbers()} list.
 	 */
 	void removeNumber(int value);
+
+	String getLabel();
+
+	/**
+	 * @see #getLabel()
+	 */
+	test.xmllists.data.Base setLabel(String value);
 
 	@Override
 	public test.xmllists.data.Base registerListener(de.haumacher.msgbuf.observer.Listener l);

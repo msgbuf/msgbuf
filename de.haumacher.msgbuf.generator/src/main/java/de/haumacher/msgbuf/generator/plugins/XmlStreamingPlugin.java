@@ -196,6 +196,10 @@ public class XmlStreamingPlugin implements GeneratorPlugin {
 								writeTextListAttribute(field);
 								continue;
 							}
+							if (isText(field)) {
+								writeTextAttribute(field);
+								continue;
+							}
 							if (omitMissing) {
 								line("if (" + CodeConvention.hasName(field) + "()) {");
 							} else if (omitNull) {
@@ -229,6 +233,11 @@ public class XmlStreamingPlugin implements GeneratorPlugin {
 						if (isTextList(field)) {
 							hasElementFields = true;
 							writeTextListElement(field);
+							continue;
+						}
+						if (isText(field)) {
+							hasElementFields = true;
+							writeTextElement(field);
 							continue;
 						}
 						Type type = field.getType();
@@ -515,6 +524,9 @@ public class XmlStreamingPlugin implements GeneratorPlugin {
 					line("}");
 				}				
 
+				if (def.getFields().stream().anyMatch(field -> xmlSerialized(field) && (isText(field) || isTextList(field)))) {
+					generateTextHelper();
+				}
 				if (def.getFields().stream().anyMatch(field -> xmlSerialized(field) && isTextList(field))) {
 					generateTextListHelpers();
 				}
@@ -541,6 +553,53 @@ public class XmlStreamingPlugin implements GeneratorPlugin {
 					}
 					line("}");
 				}
+			}
+
+			/**
+			 * Writes a text as attribute, if it survives this form.
+			 *
+			 * @see #writeTextElement(Field)
+			 */
+			private void writeTextAttribute(Field field) {
+				String value = CodeConvention.getterName(field) + "()";
+				line("if (" + hasCondition(field) + IS_TEXT_ATTRIBUTE + "(" + value + ")) {");
+				{
+					line("out.writeAttribute(" + xmlFieldNameConstant(field) + ", " + value + ");");
+				}
+				line("}");
+			}
+
+			/**
+			 * Writes a text as element, if it does not survive the attribute form.
+			 *
+			 * @see #writeTextAttribute(Field)
+			 */
+			private void writeTextElement(Field field) {
+				String value = CodeConvention.getterName(field) + "()";
+				line("if (" + hasCondition(field) + "!" + IS_TEXT_ATTRIBUTE + "(" + value + ")) {");
+				{
+					line("out.writeStartElement(" + xmlFieldNameConstant(field) + ");");
+					line("out.writeCharacters(" + value + ");");
+					line("out.writeEndElement();");
+				}
+				line("}");
+			}
+
+			private String hasCondition(Field field) {
+				return Util.isNullable(field) ? CodeConvention.hasName(field) + "() && " : "";
+			}
+
+			/**
+			 * Generates the helper method for texts, see {@link #generateTextListHelpers()}.
+			 */
+			private void generateTextHelper() {
+				nl();
+				line("/** Whether the given text can be read back from an attribute value, where line breaks and tabs are normalized to blanks. */");
+				line("private static boolean " + IS_TEXT_ATTRIBUTE + "(String text) {");
+				{
+					line("return text == null || (text.indexOf('\\n') < 0 && text.indexOf('\\r') < 0 && text.indexOf('\\t') < 0);");
+				}
+				line("}");
 			}
 
 			/**
@@ -602,8 +661,7 @@ public class XmlStreamingPlugin implements GeneratorPlugin {
 				line("private static boolean " + IS_TEXT_LIST_ATTRIBUTE + "(java.util.List<String> texts) {");
 				{
 					line("String value = String.join(\", \", texts);");
-					// Line breaks and tabs are normalized to spaces in attribute values.
-					line("return value.indexOf('\\n') < 0 && value.indexOf('\\r') < 0 && value.indexOf('\\t') < 0 && texts.equals(" + SPLIT_TEXT_LIST + "(value));");
+					line("return " + IS_TEXT_ATTRIBUTE + "(value) && texts.equals(" + SPLIT_TEXT_LIST + "(value));");
 				}
 				line("}");
 
@@ -691,6 +749,8 @@ public class XmlStreamingPlugin implements GeneratorPlugin {
 	 * Name of the element with a single value of a list of texts.
 	 */
 	private static final String TEXT_LIST_ELEMENT = "value";
+
+	private static final String IS_TEXT_ATTRIBUTE = "internalIsXmlTextAttribute";
 
 	private static final String IS_TEXT_LIST_ATTRIBUTE = "internalIsXmlTextListAttribute";
 
@@ -798,6 +858,18 @@ public class XmlStreamingPlugin implements GeneratorPlugin {
 	String textList(Field field) {
 		return CodeConvention.getterName(field) + "().stream().map(x -> String.valueOf(" + toStringSingle(field.getType(), "x")
 			+ ")).collect(java.util.stream.Collectors.toList())";
+	}
+
+	/**
+	 * Whether the given field is a single string, which may contain arbitrary text.
+	 *
+	 * <p>
+	 * The encoded values of all other primitive types contain no line breaks (in JSON, they are escaped).
+	 * </p>
+	 */
+	static boolean isText(Field field) {
+		Type type = field.getType();
+		return !field.isRepeated() && type instanceof PrimitiveType && ((PrimitiveType) type).getKind() == PrimitiveType.Kind.STRING;
 	}
 
 	/**

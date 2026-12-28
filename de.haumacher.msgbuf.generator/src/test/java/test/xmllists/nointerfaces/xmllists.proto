@@ -24,6 +24,8 @@ message Base {
 	@Nullable repeated string optional;
 	repeated Mode modes;
 	repeated int32 numbers;
+	@XmlName("caption")
+	string label;
 }
 
 message Derived extends Base {

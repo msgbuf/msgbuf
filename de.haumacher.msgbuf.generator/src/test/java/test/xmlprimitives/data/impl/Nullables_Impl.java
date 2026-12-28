@@ -1290,7 +1290,7 @@ public class Nullables_Impl extends de.haumacher.msgbuf.data.AbstractDataObject 
 		if (hasNDouble()) {
 			out.writeAttribute(N_DOUBLE__XML_ATTR, Double.toString(getNDouble()));
 		}
-		if (hasNString()) {
+		if (hasNString() && internalIsXmlTextAttribute(getNString())) {
 			out.writeAttribute(N_STRING__XML_ATTR, getNString());
 		}
 		if (hasNBytes()) {
@@ -1319,6 +1319,11 @@ public class Nullables_Impl extends de.haumacher.msgbuf.data.AbstractDataObject 
 
 	/** Serializes all fields that are written as XML elements. */
 	protected void writeElements(javax.xml.stream.XMLStreamWriter out) throws javax.xml.stream.XMLStreamException {
+		if (hasNString() && !internalIsXmlTextAttribute(getNString())) {
+			out.writeStartElement(N_STRING__XML_ATTR);
+			out.writeCharacters(getNString());
+			out.writeEndElement();
+		}
 		if (hasNlString()) {
 			java.util.List<String> texts = getNlString().stream().map(x -> String.valueOf(x)).collect(java.util.stream.Collectors.toList());
 			if (!internalIsXmlTextListAttribute(texts)) {
@@ -1559,10 +1564,15 @@ public class Nullables_Impl extends de.haumacher.msgbuf.data.AbstractDataObject 
 		}
 	}
 
+	/** Whether the given text can be read back from an attribute value, where line breaks and tabs are normalized to blanks. */
+	private static boolean internalIsXmlTextAttribute(String text) {
+		return text == null || (text.indexOf('\n') < 0 && text.indexOf('\r') < 0 && text.indexOf('\t') < 0);
+	}
+
 	/** Whether the given values can be read back from a comma-separated attribute value. */
 	private static boolean internalIsXmlTextListAttribute(java.util.List<String> texts) {
 		String value = String.join(", ", texts);
-		return value.indexOf('\n') < 0 && value.indexOf('\r') < 0 && value.indexOf('\t') < 0 && texts.equals(internalSplitXmlTextList(value));
+		return internalIsXmlTextAttribute(value) && texts.equals(internalSplitXmlTextList(value));
 	}
 
 	private static java.util.List<String> internalSplitXmlTextList(String value) {

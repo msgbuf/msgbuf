@@ -89,6 +89,15 @@ public class TestXmlLists extends TestCase {
 		assertEquals(derived.toString(), result.toString());
 	}
 
+	/** A single string with a line break in a sub-message, inherited by another one (issue #56). */
+	public void testInheritedLineBreak() throws Exception {
+		Derived derived = Derived.create().setId("d\ne").addChildren(Derived.create().setId("\tc"));
+		derived.setLabel("x\n");
+		String xml = toXml(derived);
+		assertTrue(xml, xml.contains("<caption>x\n</caption>"));
+		assertEquals(derived.toString(), Derived.readDerived(reader(xml)).toString());
+	}
+
 	public void testNoInterfaces() throws Exception {
 		test.xmllists.nointerfaces.data.Derived derived = test.xmllists.nointerfaces.data.Derived.create().setTags(Arrays.asList("t,1"));
 		derived.setNames(Arrays.asList("Doe, John", ""));

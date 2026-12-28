@@ -1812,10 +1812,15 @@ public class Lists_Impl extends de.haumacher.msgbuf.data.AbstractDataObject impl
 		}
 	}
 
+	/** Whether the given text can be read back from an attribute value, where line breaks and tabs are normalized to blanks. */
+	private static boolean internalIsXmlTextAttribute(String text) {
+		return text == null || (text.indexOf('\n') < 0 && text.indexOf('\r') < 0 && text.indexOf('\t') < 0);
+	}
+
 	/** Whether the given values can be read back from a comma-separated attribute value. */
 	private static boolean internalIsXmlTextListAttribute(java.util.List<String> texts) {
 		String value = String.join(", ", texts);
-		return value.indexOf('\n') < 0 && value.indexOf('\r') < 0 && value.indexOf('\t') < 0 && texts.equals(internalSplitXmlTextList(value));
+		return internalIsXmlTextAttribute(value) && texts.equals(internalSplitXmlTextList(value));
 	}
 
 	private static java.util.List<String> internalSplitXmlTextList(String value) {
