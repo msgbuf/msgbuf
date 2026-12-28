@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.1
+
+### Bug Fixes
+- **Nested type names** (#48): Reject a nested message or enum with the same Java name as an enclosing
+  message before writing uncompilable Java files. The diagnostic names both definitions.
+
 ## 1.3.0
 
 ### New Features

@@ -134,6 +134,22 @@ public class TestNameResolution extends TestCase {
 			reject("dup/twice.proto"));
 	}
 
+	public void testNestedMessageNamedLikeItsParent() throws IOException, ParseException {
+		assertEquals(Arrays.asList(
+			"reject/names/enclosing/direct.proto: Nested message 'reject.names.enclosing.A.A' has the same Java name as"
+				+ " enclosing message 'reject.names.enclosing.A'. Rename one of the definitions."),
+			reject("enclosing/direct.proto"));
+	}
+
+	public void testNestedEnumNamedLikeAnAncestor() throws IOException, ParseException {
+		assertEquals(Arrays.asList(
+			"reject/names/enclosing/deep.proto: Nested enum 'reject.names.enclosing.Outer.Inner.Outer' has the same Java name as"
+				+ " enclosing message 'reject.names.enclosing.Outer'. Rename one of the definitions.",
+			"reject/names/enclosing/deep.proto: Nested message 'reject.names.enclosing.SomeType.some_type' has the same Java name as"
+				+ " enclosing message 'reject.names.enclosing.SomeType'. Rename one of the definitions."),
+			reject("enclosing/deep.proto"));
+	}
+
 	/** A file given twice, or given after it was imported, is entered only once. */
 	public void testReentry() throws IOException, ParseException {
 		File out = newOutputDir();

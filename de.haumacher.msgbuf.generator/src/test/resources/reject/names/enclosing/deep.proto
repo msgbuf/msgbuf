@@ -1,0 +1,12 @@
+package reject.names.enclosing;
+option NoInterfaces;
+
+message Outer {
+	message Inner {
+		enum Outer { VALUE; }
+	}
+}
+
+message SomeType {
+	message some_type { }
+}

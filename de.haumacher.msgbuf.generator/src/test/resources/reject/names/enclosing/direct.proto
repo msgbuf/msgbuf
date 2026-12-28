@@ -1,0 +1,8 @@
+syntax = "proto3";
+package reject.names.enclosing;
+option NoBinary;
+
+message A {
+	message A { int32 x; }
+	A inner;
+}
