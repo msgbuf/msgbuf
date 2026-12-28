@@ -1,0 +1,62 @@
+# Builds and tests every pull request and every push to main.
+#
+# Besides the regular build, the integration test of the Maven plugin is run (profile run-its), and
+# all checked-in generated sources (the AST of the generator and the test sources) are regenerated:
+# They must be exactly what the generator of the same commit produces.
+
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build (JDK ${{ matrix.java }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        # 11 is the minimum version, 21 the version releases are built with.
+        java: ['11', '17', '21']
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+
+      - name: Set up JDK
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+          cache: maven
+
+      - name: Build and test
+        run: mvn -B -ntp -Prun-its clean install
+
+      - name: Regenerate the checked-in generated sources
+        working-directory: de.haumacher.msgbuf.generator
+        run: |
+          set -euo pipefail
+          generator=$(ls target/msgbuf-generator-*-full.jar)
+          java -jar "$generator" -out src/main/java src/main/java/de/haumacher/msgbuf/generator/ast/proto.proto
+          find src/test/java -name '*.proto' -print0 \
+            | xargs -0 -P 4 -I{} java -jar "$generator" -out src/test/java {}
+
+      - name: Check that the generated sources are up to date
+        run: |
+          git add --intent-to-add .
+          if ! git diff --exit-code; then
+            echo "::error::The checked-in generated sources differ from the output of the generator. Regenerate them (see CLAUDE.md, 'Gate') and commit the result."
+            exit 1
+          fi
