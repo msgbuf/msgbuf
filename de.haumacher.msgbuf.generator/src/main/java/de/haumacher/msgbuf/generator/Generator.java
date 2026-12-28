@@ -655,6 +655,7 @@ public class Generator {
 	 * produce duplicate case labels or ambiguous data.</li>
 	 * <li>The concrete messages of a hierarchy must have distinct constants in its
 	 * <code>TypeKind</code> enum, unless <code>option NoTypeKind</code> is given.</li>
+	 * <li>A nested message or enum must not have the Java name of any enclosing message.</li>
 	 * <li>A message must not have the name of a nested definition of one of its generalizations:
 	 * In the generated class of the message, the name of the inherited nested class would shadow
 	 * the name of the class itself.</li>
@@ -689,6 +690,7 @@ public class Generator {
 
 		for (MessageDef message : messages) {
 			if (isGenerated(message)) {
+				validateNestedNames(message, errors);
 				validateInheritedNames(message, errors);
 			}
 		}
@@ -821,6 +823,21 @@ public class Generator {
 					+ "'" + (Util.definingFile(message) != rootFile || Util.definingFile(clash) != rootFile
 						? " and all files extending its hierarchy" : "")
 					+ ".");
+			}
+		}
+	}
+
+	private void validateNestedNames(MessageDef message, List<String> errors) {
+		for (Definition member : message.getDefinitions()) {
+			String name = CodeConvention.typeName(member);
+			for (MessageDef outer = message; outer != null; outer = outer.getOuter()) {
+				if (name.equals(CodeConvention.typeName(outer))) {
+					errors.add(sourceDescription(Util.definingFile(member)) + ": Nested "
+						+ (member instanceof EnumDef ? "enum" : "message") + " '" + Util.protoName(member)
+						+ "' has the same Java name as enclosing message '" + Util.protoName(outer)
+						+ "'. Rename one of the definitions.");
+					break;
+				}
 			}
 		}
 	}
