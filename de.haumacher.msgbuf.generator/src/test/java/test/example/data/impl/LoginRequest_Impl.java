@@ -186,15 +186,28 @@ public class LoginRequest_Impl extends test.example.data.impl.Request_Impl imple
 	@Override
 	protected void writeAttributes(javax.xml.stream.XMLStreamWriter out) throws javax.xml.stream.XMLStreamException {
 		super.writeAttributes(out);
-		out.writeAttribute(USERNAME__XML_ATTR, getUsername());
-		out.writeAttribute(PASSWORD__XML_ATTR, getPassword());
+		if (internalIsXmlTextAttribute(getUsername())) {
+			out.writeAttribute(USERNAME__XML_ATTR, getUsername());
+		}
+		if (internalIsXmlTextAttribute(getPassword())) {
+			out.writeAttribute(PASSWORD__XML_ATTR, getPassword());
+		}
 	}
 
 	/** Serializes all fields that are written as XML elements. */
 	@Override
 	protected void writeElements(javax.xml.stream.XMLStreamWriter out) throws javax.xml.stream.XMLStreamException {
 		super.writeElements(out);
-		// No element fields.
+		if (!internalIsXmlTextAttribute(getUsername())) {
+			out.writeStartElement(USERNAME__XML_ATTR);
+			out.writeCharacters(getUsername());
+			out.writeEndElement();
+		}
+		if (!internalIsXmlTextAttribute(getPassword())) {
+			out.writeStartElement(PASSWORD__XML_ATTR);
+			out.writeCharacters(getPassword());
+			out.writeEndElement();
+		}
 	}
 
 	/** Creates a new {@link test.example.data.LoginRequest} and reads properties from the content (attributes and inner tags) of the currently open element in the given {@link javax.xml.stream.XMLStreamReader}. */
@@ -236,6 +249,11 @@ public class LoginRequest_Impl extends test.example.data.impl.Request_Impl imple
 				super.readFieldXmlElement(in, localName);
 			}
 		}
+	}
+
+	/** Whether the given text can be read back from an attribute value, where line breaks and tabs are normalized to blanks. */
+	private static boolean internalIsXmlTextAttribute(String text) {
+		return text == null || (text.indexOf('\n') < 0 && text.indexOf('\r') < 0 && text.indexOf('\t') < 0);
 	}
 
 	@Override

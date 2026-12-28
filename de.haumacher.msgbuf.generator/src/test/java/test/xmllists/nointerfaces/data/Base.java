@@ -30,6 +30,9 @@ public class Base extends de.haumacher.msgbuf.data.AbstractDataObject implements
 	/** @see #getNumbers() */
 	public static final String NUMBERS__PROP = "numbers";
 
+	/** @see #getLabel() */
+	public static final String LABEL__PROP = "label";
+
 	/** Identifier for the property {@link #getNames()} in binary format. */
 	static final int NAMES__ID = 1;
 
@@ -47,6 +50,9 @@ public class Base extends de.haumacher.msgbuf.data.AbstractDataObject implements
 
 	/** Identifier for the property {@link #getNumbers()} in binary format. */
 	static final int NUMBERS__ID = 6;
+
+	/** Identifier for the property {@link #getLabel()} in binary format. */
+	static final int LABEL__ID = 7;
 
 	private final java.util.List<String> _names = new de.haumacher.msgbuf.util.ReferenceList<String>() {
 		@Override
@@ -149,6 +155,8 @@ public class Base extends de.haumacher.msgbuf.data.AbstractDataObject implements
 			_listener.afterChanged(Base.this, NUMBERS__PROP);
 		}
 	};
+
+	private String _label = "";
 
 	/**
 	 * Creates a {@link Base} instance.
@@ -398,6 +406,25 @@ public class Base extends de.haumacher.msgbuf.data.AbstractDataObject implements
 		_numbers.remove(value);
 	}
 
+	public final String getLabel() {
+		return _label;
+	}
+
+	/**
+	 * @see #getLabel()
+	 */
+	public test.xmllists.nointerfaces.data.Base setLabel(String value) {
+		internalSetLabel(value);
+		return this;
+	}
+
+	/** Internal setter for {@link #getLabel()} without chain call utility. */
+	protected final void internalSetLabel(String value) {
+		_listener.beforeSet(this, LABEL__PROP, value);
+		_label = value;
+		_listener.afterChanged(this, LABEL__PROP);
+	}
+
 	protected de.haumacher.msgbuf.observer.Listener _listener = de.haumacher.msgbuf.observer.Listener.NONE;
 
 	@Override
@@ -433,7 +460,8 @@ public class Base extends de.haumacher.msgbuf.data.AbstractDataObject implements
 			RENAMED__PROP, 
 			OPTIONAL__PROP, 
 			MODES__PROP, 
-			NUMBERS__PROP);
+			NUMBERS__PROP, 
+			LABEL__PROP);
 		PROPERTIES = java.util.Collections.unmodifiableList(local);
 	}
 
@@ -464,6 +492,7 @@ public class Base extends de.haumacher.msgbuf.data.AbstractDataObject implements
 			case OPTIONAL__PROP: return getOptional();
 			case MODES__PROP: return getModes();
 			case NUMBERS__PROP: return getNumbers();
+			case LABEL__PROP: return getLabel();
 			default: return null;
 		}
 	}
@@ -477,6 +506,7 @@ public class Base extends de.haumacher.msgbuf.data.AbstractDataObject implements
 			case OPTIONAL__PROP: internalSetOptional(de.haumacher.msgbuf.util.Conversions.asList(String.class, value)); break;
 			case MODES__PROP: internalSetModes(de.haumacher.msgbuf.util.Conversions.asList(test.xmllists.nointerfaces.data.Mode.class, value)); break;
 			case NUMBERS__PROP: internalSetNumbers(de.haumacher.msgbuf.util.Conversions.asList(Integer.class, value)); break;
+			case LABEL__PROP: internalSetLabel((String) value); break;
 		}
 	}
 
@@ -533,6 +563,8 @@ public class Base extends de.haumacher.msgbuf.data.AbstractDataObject implements
 			out.value(x);
 		}
 		out.endArray();
+		out.name(LABEL__PROP);
+		out.value(getLabel());
 	}
 
 	@Override
@@ -598,6 +630,7 @@ public class Base extends de.haumacher.msgbuf.data.AbstractDataObject implements
 				setNumbers(newValue);
 			}
 			break;
+			case LABEL__PROP: setLabel(de.haumacher.msgbuf.json.JsonUtil.nextStringOptional(in)); break;
 			default: super.readField(in, field);
 		}
 	}
@@ -673,6 +706,8 @@ public class Base extends de.haumacher.msgbuf.data.AbstractDataObject implements
 			}
 			out.endArray();
 		}
+		out.name(LABEL__ID);
+		out.value(getLabel());
 	}
 
 	/** Reads a new instance from the given reader. */
@@ -749,6 +784,7 @@ public class Base extends de.haumacher.msgbuf.data.AbstractDataObject implements
 				in.endArray();
 			}
 			break;
+			case LABEL__ID: setLabel(in.nextString()); break;
 			default: in.skipValue(); 
 		}
 	}
@@ -773,6 +809,9 @@ public class Base extends de.haumacher.msgbuf.data.AbstractDataObject implements
 
 	/** XML attribute or element name of a {@link #getNumbers} property. */
 	private static final String NUMBERS__XML_ATTR = "numbers";
+
+	/** XML attribute or element name of a {@link #getLabel} property. */
+	private static final String LABEL__XML_ATTR = "caption";
 
 	@Override
 	public String getXmlTagName() {
@@ -818,6 +857,9 @@ public class Base extends de.haumacher.msgbuf.data.AbstractDataObject implements
 			}
 		}
 		out.writeAttribute(NUMBERS__XML_ATTR, getNumbers().stream().map(x -> Integer.toString(x)).collect(java.util.stream.Collectors.joining(", ")));
+		if (internalIsXmlTextAttribute(getLabel())) {
+			out.writeAttribute(LABEL__XML_ATTR, getLabel());
+		}
 	}
 
 	/** Serializes all fields that are written as XML elements. */
@@ -882,6 +924,11 @@ public class Base extends de.haumacher.msgbuf.data.AbstractDataObject implements
 				out.writeEndElement();
 			}
 		}
+		if (!internalIsXmlTextAttribute(getLabel())) {
+			out.writeStartElement(LABEL__XML_ATTR);
+			out.writeCharacters(getLabel());
+			out.writeEndElement();
+		}
 	}
 
 	/** Creates a new {@link test.xmllists.nointerfaces.data.Base} and reads properties from the content (attributes and inner tags) of the currently open element in the given {@link javax.xml.stream.XMLStreamReader}. */
@@ -938,6 +985,10 @@ public class Base extends de.haumacher.msgbuf.data.AbstractDataObject implements
 				setNumbers(java.util.Arrays.stream(value.isEmpty() ? new String[0] : value.split("\\s*,\\s*")).map(x -> Integer.parseInt(x)).collect(java.util.stream.Collectors.toList()));
 				break;
 			}
+			case LABEL__XML_ATTR: {
+				setLabel(value);
+				break;
+			}
 			default: {
 				// Skip unknown attribute.
 			}
@@ -972,6 +1023,10 @@ public class Base extends de.haumacher.msgbuf.data.AbstractDataObject implements
 				setNumbers(java.util.Arrays.stream(text.isEmpty() ? new String[0] : text.split("\\s*,\\s*")).map(x -> Integer.parseInt(x)).collect(java.util.stream.Collectors.toList()));
 				break;
 			}
+			case LABEL__XML_ATTR: {
+				setLabel(in.getElementText());
+				break;
+			}
 			default: {
 				internalSkipUntilMatchingEndElement(in);
 			}
@@ -988,10 +1043,15 @@ public class Base extends de.haumacher.msgbuf.data.AbstractDataObject implements
 		}
 	}
 
+	/** Whether the given text can be read back from an attribute value, where line breaks and tabs are normalized to blanks. */
+	private static boolean internalIsXmlTextAttribute(String text) {
+		return text == null || (text.indexOf('\n') < 0 && text.indexOf('\r') < 0 && text.indexOf('\t') < 0);
+	}
+
 	/** Whether the given values can be read back from a comma-separated attribute value. */
 	private static boolean internalIsXmlTextListAttribute(java.util.List<String> texts) {
 		String value = String.join(", ", texts);
-		return value.indexOf('\n') < 0 && value.indexOf('\r') < 0 && value.indexOf('\t') < 0 && texts.equals(internalSplitXmlTextList(value));
+		return internalIsXmlTextAttribute(value) && texts.equals(internalSplitXmlTextList(value));
 	}
 
 	private static java.util.List<String> internalSplitXmlTextList(String value) {

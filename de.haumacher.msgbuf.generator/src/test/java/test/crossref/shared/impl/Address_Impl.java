@@ -246,14 +246,34 @@ public class Address_Impl extends de.haumacher.msgbuf.data.AbstractDataObject im
 
 	/** Serializes all fields that are written as XML attributes. */
 	protected void writeAttributes(javax.xml.stream.XMLStreamWriter out) throws javax.xml.stream.XMLStreamException {
-		out.writeAttribute(STREET__XML_ATTR, getStreet());
-		out.writeAttribute(CITY__XML_ATTR, getCity());
-		out.writeAttribute(ZIP__XML_ATTR, getZip());
+		if (internalIsXmlTextAttribute(getStreet())) {
+			out.writeAttribute(STREET__XML_ATTR, getStreet());
+		}
+		if (internalIsXmlTextAttribute(getCity())) {
+			out.writeAttribute(CITY__XML_ATTR, getCity());
+		}
+		if (internalIsXmlTextAttribute(getZip())) {
+			out.writeAttribute(ZIP__XML_ATTR, getZip());
+		}
 	}
 
 	/** Serializes all fields that are written as XML elements. */
 	protected void writeElements(javax.xml.stream.XMLStreamWriter out) throws javax.xml.stream.XMLStreamException {
-		// No element fields.
+		if (!internalIsXmlTextAttribute(getStreet())) {
+			out.writeStartElement(STREET__XML_ATTR);
+			out.writeCharacters(getStreet());
+			out.writeEndElement();
+		}
+		if (!internalIsXmlTextAttribute(getCity())) {
+			out.writeStartElement(CITY__XML_ATTR);
+			out.writeCharacters(getCity());
+			out.writeEndElement();
+		}
+		if (!internalIsXmlTextAttribute(getZip())) {
+			out.writeStartElement(ZIP__XML_ATTR);
+			out.writeCharacters(getZip());
+			out.writeEndElement();
+		}
 	}
 
 	/** Creates a new {@link test.crossref.shared.Address} and reads properties from the content (attributes and inner tags) of the currently open element in the given {@link javax.xml.stream.XMLStreamReader}. */
@@ -333,6 +353,11 @@ public class Address_Impl extends de.haumacher.msgbuf.data.AbstractDataObject im
 				case javax.xml.stream.XMLStreamConstants.END_ELEMENT: if (level == 0) { return; } else { level--; break; }
 			}
 		}
+	}
+
+	/** Whether the given text can be read back from an attribute value, where line breaks and tabs are normalized to blanks. */
+	private static boolean internalIsXmlTextAttribute(String text) {
+		return text == null || (text.indexOf('\n') < 0 && text.indexOf('\r') < 0 && text.indexOf('\t') < 0);
 	}
 
 }

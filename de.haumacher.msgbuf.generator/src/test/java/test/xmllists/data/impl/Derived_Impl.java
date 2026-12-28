@@ -213,6 +213,12 @@ public class Derived_Impl extends test.xmllists.data.impl.Base_Impl implements t
 	}
 
 	@Override
+	public test.xmllists.data.Derived setLabel(String value) {
+		internalSetLabel(value);
+		return this;
+	}
+
+	@Override
 	public String jsonType() {
 		return DERIVED__TYPE;
 	}
@@ -394,7 +400,9 @@ public class Derived_Impl extends test.xmllists.data.impl.Base_Impl implements t
 	@Override
 	protected void writeAttributes(javax.xml.stream.XMLStreamWriter out) throws javax.xml.stream.XMLStreamException {
 		super.writeAttributes(out);
-		out.writeAttribute(ID__XML_ATTR, getId());
+		if (internalIsXmlTextAttribute(getId())) {
+			out.writeAttribute(ID__XML_ATTR, getId());
+		}
 		{
 			java.util.List<String> texts = getTags().stream().map(x -> String.valueOf(x)).collect(java.util.stream.Collectors.toList());
 			if (internalIsXmlTextListAttribute(texts)) {
@@ -407,6 +415,11 @@ public class Derived_Impl extends test.xmllists.data.impl.Base_Impl implements t
 	@Override
 	protected void writeElements(javax.xml.stream.XMLStreamWriter out) throws javax.xml.stream.XMLStreamException {
 		super.writeElements(out);
+		if (!internalIsXmlTextAttribute(getId())) {
+			out.writeStartElement(ID__XML_ATTR);
+			out.writeCharacters(getId());
+			out.writeEndElement();
+		}
 		{
 			java.util.List<String> texts = getTags().stream().map(x -> String.valueOf(x)).collect(java.util.stream.Collectors.toList());
 			if (!internalIsXmlTextListAttribute(texts)) {
@@ -471,10 +484,15 @@ public class Derived_Impl extends test.xmllists.data.impl.Base_Impl implements t
 		}
 	}
 
+	/** Whether the given text can be read back from an attribute value, where line breaks and tabs are normalized to blanks. */
+	private static boolean internalIsXmlTextAttribute(String text) {
+		return text == null || (text.indexOf('\n') < 0 && text.indexOf('\r') < 0 && text.indexOf('\t') < 0);
+	}
+
 	/** Whether the given values can be read back from a comma-separated attribute value. */
 	private static boolean internalIsXmlTextListAttribute(java.util.List<String> texts) {
 		String value = String.join(", ", texts);
-		return value.indexOf('\n') < 0 && value.indexOf('\r') < 0 && value.indexOf('\t') < 0 && texts.equals(internalSplitXmlTextList(value));
+		return internalIsXmlTextAttribute(value) && texts.equals(internalSplitXmlTextList(value));
 	}
 
 	private static java.util.List<String> internalSplitXmlTextList(String value) {

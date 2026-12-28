@@ -482,11 +482,18 @@ public class Node_Impl extends de.haumacher.msgbuf.data.AbstractDataObject imple
 
 	/** Serializes all fields that are written as XML attributes. */
 	protected void writeAttributes(javax.xml.stream.XMLStreamWriter out) throws javax.xml.stream.XMLStreamException {
-		out.writeAttribute(NAME__XML_ATTR, getName());
+		if (internalIsXmlTextAttribute(getName())) {
+			out.writeAttribute(NAME__XML_ATTR, getName());
+		}
 	}
 
 	/** Serializes all fields that are written as XML elements. */
 	protected void writeElements(javax.xml.stream.XMLStreamWriter out) throws javax.xml.stream.XMLStreamException {
+		if (!internalIsXmlTextAttribute(getName())) {
+			out.writeStartElement(NAME__XML_ATTR);
+			out.writeCharacters(getName());
+			out.writeEndElement();
+		}
 		out.writeStartElement(CHILDREN__XML_ATTR);
 		for (test.nested.recursive.Node element : getChildren()) {
 			element.writeTo(out);
@@ -559,6 +566,11 @@ public class Node_Impl extends de.haumacher.msgbuf.data.AbstractDataObject imple
 				case javax.xml.stream.XMLStreamConstants.END_ELEMENT: if (level == 0) { return; } else { level--; break; }
 			}
 		}
+	}
+
+	/** Whether the given text can be read back from an attribute value, where line breaks and tabs are normalized to blanks. */
+	private static boolean internalIsXmlTextAttribute(String text) {
+		return text == null || (text.indexOf('\n') < 0 && text.indexOf('\r') < 0 && text.indexOf('\t') < 0);
 	}
 
 	private void internalReadChildrenListXml(javax.xml.stream.XMLStreamReader in) throws javax.xml.stream.XMLStreamException {

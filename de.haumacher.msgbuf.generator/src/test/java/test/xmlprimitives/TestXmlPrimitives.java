@@ -108,6 +108,37 @@ public class TestXmlPrimitives extends TestCase {
 		assertEquals(Color.RED, values.getVColor());
 	}
 
+	/** Line breaks and tabs would be read as blanks from an attribute (issue #56). */
+	public void testStringLineBreaks() throws Exception {
+		for (String value : Arrays.asList("a\nb", "a\tb", "\n", "\n a \n", "\t<a>&\n", "a, b\n")) {
+			Values values = checkValues(Values.create().setVString(value));
+			assertEquals(value, values.getVString());
+
+			String written = toXml(values);
+			assertFalse(written, written.contains("v-string="));
+			assertTrue(written, written.contains("<v-string>"));
+
+			Nullables nullables = checkNullables(Nullables.create().setNString(value));
+			assertEquals(value, nullables.getNString());
+			assertFalse(toXml(nullables).contains("n-string="));
+		}
+
+		// The XML parser normalizes line ends.
+		assertEquals("a\nb", Values.readValues(reader(toXml(Values.create().setVString("a\r\nb")))).getVString());
+	}
+
+	public void testStringAttribute() throws Exception {
+		for (String value : Arrays.asList("", "a", " a  b ", "\\n", "a, b")) {
+			String written = toXml(checkValues(Values.create().setVString(value)));
+			assertTrue(written, written.contains("v-string=\"" + value + "\""));
+			assertFalse(written, written.contains("<v-string>"));
+		}
+		// Line breaks are escaped in JSON text.
+		Values json = checkValues(Values.create().setVJson("a\nb"));
+		assertEquals("a\nb", json.getVJson());
+		assertTrue(toXml(json), toXml(json).contains("v-json="));
+	}
+
 	public void testListsEmpty() throws Exception {
 		Lists xml = checkLists(Lists.create());
 		assertTrue(xml.getLInt32().isEmpty());

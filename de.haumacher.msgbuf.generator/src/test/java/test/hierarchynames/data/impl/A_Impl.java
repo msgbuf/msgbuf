@@ -141,14 +141,20 @@ public class A_Impl extends de.haumacher.msgbuf.data.AbstractDataObject implemen
 		@Override
 		protected void writeAttributes(javax.xml.stream.XMLStreamWriter out) throws javax.xml.stream.XMLStreamException {
 			super.writeAttributes(out);
-			out.writeAttribute(A__XML_ATTR, getA());
+			if (internalIsXmlTextAttribute(getA())) {
+				out.writeAttribute(A__XML_ATTR, getA());
+			}
 		}
 
 		/** Serializes all fields that are written as XML elements. */
 		@Override
 		protected void writeElements(javax.xml.stream.XMLStreamWriter out) throws javax.xml.stream.XMLStreamException {
 			super.writeElements(out);
-			// No element fields.
+			if (!internalIsXmlTextAttribute(getA())) {
+				out.writeStartElement(A__XML_ATTR);
+				out.writeCharacters(getA());
+				out.writeEndElement();
+			}
 		}
 
 		/** Creates a new {@link test.hierarchynames.data.A.Item} and reads properties from the content (attributes and inner tags) of the currently open element in the given {@link javax.xml.stream.XMLStreamReader}. */
@@ -182,6 +188,11 @@ public class A_Impl extends de.haumacher.msgbuf.data.AbstractDataObject implemen
 					super.readFieldXmlElement(in, localName);
 				}
 			}
+		}
+
+		/** Whether the given text can be read back from an attribute value, where line breaks and tabs are normalized to blanks. */
+		private static boolean internalIsXmlTextAttribute(String text) {
+			return text == null || (text.indexOf('\n') < 0 && text.indexOf('\r') < 0 && text.indexOf('\t') < 0);
 		}
 
 		@Override

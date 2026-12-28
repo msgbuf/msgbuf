@@ -186,7 +186,9 @@ public class QueryRequest_Impl extends test.example.data.impl.Request_Impl imple
 	@Override
 	protected void writeAttributes(javax.xml.stream.XMLStreamWriter out) throws javax.xml.stream.XMLStreamException {
 		super.writeAttributes(out);
-		out.writeAttribute(QUERY__XML_ATTR, getQuery());
+		if (internalIsXmlTextAttribute(getQuery())) {
+			out.writeAttribute(QUERY__XML_ATTR, getQuery());
+		}
 		out.writeAttribute(LIMIT__XML_ATTR, Integer.toString(getLimit()));
 	}
 
@@ -194,7 +196,11 @@ public class QueryRequest_Impl extends test.example.data.impl.Request_Impl imple
 	@Override
 	protected void writeElements(javax.xml.stream.XMLStreamWriter out) throws javax.xml.stream.XMLStreamException {
 		super.writeElements(out);
-		// No element fields.
+		if (!internalIsXmlTextAttribute(getQuery())) {
+			out.writeStartElement(QUERY__XML_ATTR);
+			out.writeCharacters(getQuery());
+			out.writeEndElement();
+		}
 	}
 
 	/** Creates a new {@link test.example.data.QueryRequest} and reads properties from the content (attributes and inner tags) of the currently open element in the given {@link javax.xml.stream.XMLStreamReader}. */
@@ -236,6 +242,11 @@ public class QueryRequest_Impl extends test.example.data.impl.Request_Impl imple
 				super.readFieldXmlElement(in, localName);
 			}
 		}
+	}
+
+	/** Whether the given text can be read back from an attribute value, where line breaks and tabs are normalized to blanks. */
+	private static boolean internalIsXmlTextAttribute(String text) {
+		return text == null || (text.indexOf('\n') < 0 && text.indexOf('\r') < 0 && text.indexOf('\t') < 0);
 	}
 
 	@Override

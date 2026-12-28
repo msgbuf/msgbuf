@@ -156,15 +156,28 @@ public class GraphPatchEvent_Impl extends test.openworld.base.impl.SSEEvent_Impl
 	@Override
 	protected void writeAttributes(javax.xml.stream.XMLStreamWriter out) throws javax.xml.stream.XMLStreamException {
 		super.writeAttributes(out);
-		out.writeAttribute(CONTROL_ID__XML_ATTR, getControlId());
-		out.writeAttribute(PATCH__XML_ATTR, getPatch());
+		if (internalIsXmlTextAttribute(getControlId())) {
+			out.writeAttribute(CONTROL_ID__XML_ATTR, getControlId());
+		}
+		if (internalIsXmlTextAttribute(getPatch())) {
+			out.writeAttribute(PATCH__XML_ATTR, getPatch());
+		}
 	}
 
 	/** Serializes all fields that are written as XML elements. */
 	@Override
 	protected void writeElements(javax.xml.stream.XMLStreamWriter out) throws javax.xml.stream.XMLStreamException {
 		super.writeElements(out);
-		// No element fields.
+		if (!internalIsXmlTextAttribute(getControlId())) {
+			out.writeStartElement(CONTROL_ID__XML_ATTR);
+			out.writeCharacters(getControlId());
+			out.writeEndElement();
+		}
+		if (!internalIsXmlTextAttribute(getPatch())) {
+			out.writeStartElement(PATCH__XML_ATTR);
+			out.writeCharacters(getPatch());
+			out.writeEndElement();
+		}
 	}
 
 	/** Creates a new {@link test.openworld.ext1.GraphPatchEvent} and reads properties from the content (attributes and inner tags) of the currently open element in the given {@link javax.xml.stream.XMLStreamReader}. */
@@ -206,6 +219,11 @@ public class GraphPatchEvent_Impl extends test.openworld.base.impl.SSEEvent_Impl
 				super.readFieldXmlElement(in, localName);
 			}
 		}
+	}
+
+	/** Whether the given text can be read back from an attribute value, where line breaks and tabs are normalized to blanks. */
+	private static boolean internalIsXmlTextAttribute(String text) {
+		return text == null || (text.indexOf('\n') < 0 && text.indexOf('\r') < 0 && text.indexOf('\t') < 0);
 	}
 
 	@Override

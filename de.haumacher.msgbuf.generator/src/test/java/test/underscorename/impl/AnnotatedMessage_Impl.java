@@ -142,14 +142,20 @@ public class AnnotatedMessage_Impl extends test.underscorename.impl.BaseMsg_Impl
 	@Override
 	protected void writeAttributes(javax.xml.stream.XMLStreamWriter out) throws javax.xml.stream.XMLStreamException {
 		super.writeAttributes(out);
-		out.writeAttribute(ANNOTATED_FIELD__XML_ATTR, getAnnotatedField());
+		if (internalIsXmlTextAttribute(getAnnotatedField())) {
+			out.writeAttribute(ANNOTATED_FIELD__XML_ATTR, getAnnotatedField());
+		}
 	}
 
 	/** Serializes all fields that are written as XML elements. */
 	@Override
 	protected void writeElements(javax.xml.stream.XMLStreamWriter out) throws javax.xml.stream.XMLStreamException {
 		super.writeElements(out);
-		// No element fields.
+		if (!internalIsXmlTextAttribute(getAnnotatedField())) {
+			out.writeStartElement(ANNOTATED_FIELD__XML_ATTR);
+			out.writeCharacters(getAnnotatedField());
+			out.writeEndElement();
+		}
 	}
 
 	/** Creates a new {@link test.underscorename.AnnotatedMessage} and reads properties from the content (attributes and inner tags) of the currently open element in the given {@link javax.xml.stream.XMLStreamReader}. */
@@ -183,6 +189,11 @@ public class AnnotatedMessage_Impl extends test.underscorename.impl.BaseMsg_Impl
 				super.readFieldXmlElement(in, localName);
 			}
 		}
+	}
+
+	/** Whether the given text can be read back from an attribute value, where line breaks and tabs are normalized to blanks. */
+	private static boolean internalIsXmlTextAttribute(String text) {
+		return text == null || (text.indexOf('\n') < 0 && text.indexOf('\r') < 0 && text.indexOf('\t') < 0);
 	}
 
 	@Override

@@ -131,14 +131,20 @@ public class Patches_Impl extends de.haumacher.msgbuf.data.AbstractDataObject im
 		@Override
 		protected void writeAttributes(javax.xml.stream.XMLStreamWriter out) throws javax.xml.stream.XMLStreamException {
 			super.writeAttributes(out);
-			out.writeAttribute(PATCH__XML_ATTR, getPatch());
+			if (internalIsXmlTextAttribute(getPatch())) {
+				out.writeAttribute(PATCH__XML_ATTR, getPatch());
+			}
 		}
 
 		/** Serializes all fields that are written as XML elements. */
 		@Override
 		protected void writeElements(javax.xml.stream.XMLStreamWriter out) throws javax.xml.stream.XMLStreamException {
 			super.writeElements(out);
-			// No element fields.
+			if (!internalIsXmlTextAttribute(getPatch())) {
+				out.writeStartElement(PATCH__XML_ATTR);
+				out.writeCharacters(getPatch());
+				out.writeEndElement();
+			}
 		}
 
 		/** Creates a new {@link test.nested.owext.Patches.PatchEvent} and reads properties from the content (attributes and inner tags) of the currently open element in the given {@link javax.xml.stream.XMLStreamReader}. */
@@ -172,6 +178,11 @@ public class Patches_Impl extends de.haumacher.msgbuf.data.AbstractDataObject im
 					super.readFieldXmlElement(in, localName);
 				}
 			}
+		}
+
+		/** Whether the given text can be read back from an attribute value, where line breaks and tabs are normalized to blanks. */
+		private static boolean internalIsXmlTextAttribute(String text) {
+			return text == null || (text.indexOf('\n') < 0 && text.indexOf('\r') < 0 && text.indexOf('\t') < 0);
 		}
 
 		@Override

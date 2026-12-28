@@ -719,7 +719,9 @@ public class Values_Impl extends de.haumacher.msgbuf.data.AbstractDataObject imp
 		out.writeAttribute(V_SFIXED_64__XML_ATTR, Long.toString(getVSfixed64()));
 		out.writeAttribute(V_FLOAT__XML_ATTR, Float.toString(getVFloat()));
 		out.writeAttribute(V_DOUBLE__XML_ATTR, Double.toString(getVDouble()));
-		out.writeAttribute(V_STRING__XML_ATTR, getVString());
+		if (internalIsXmlTextAttribute(getVString())) {
+			out.writeAttribute(V_STRING__XML_ATTR, getVString());
+		}
 		if (getVBytes() != null) {
 			out.writeAttribute(V_BYTES__XML_ATTR, java.util.Base64.getEncoder().encodeToString(getVBytes()));
 		}
@@ -729,7 +731,11 @@ public class Values_Impl extends de.haumacher.msgbuf.data.AbstractDataObject imp
 
 	/** Serializes all fields that are written as XML elements. */
 	protected void writeElements(javax.xml.stream.XMLStreamWriter out) throws javax.xml.stream.XMLStreamException {
-		// No element fields.
+		if (!internalIsXmlTextAttribute(getVString())) {
+			out.writeStartElement(V_STRING__XML_ATTR);
+			out.writeCharacters(getVString());
+			out.writeEndElement();
+		}
 	}
 
 	/** Creates a new {@link test.xmlprimitives.data.Values} and reads properties from the content (attributes and inner tags) of the currently open element in the given {@link javax.xml.stream.XMLStreamReader}. */
@@ -921,6 +927,11 @@ public class Values_Impl extends de.haumacher.msgbuf.data.AbstractDataObject imp
 				case javax.xml.stream.XMLStreamConstants.END_ELEMENT: if (level == 0) { return; } else { level--; break; }
 			}
 		}
+	}
+
+	/** Whether the given text can be read back from an attribute value, where line breaks and tabs are normalized to blanks. */
+	private static boolean internalIsXmlTextAttribute(String text) {
+		return text == null || (text.indexOf('\n') < 0 && text.indexOf('\r') < 0 && text.indexOf('\t') < 0);
 	}
 
 }

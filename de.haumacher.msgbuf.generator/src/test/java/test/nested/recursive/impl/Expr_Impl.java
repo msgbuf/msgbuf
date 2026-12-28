@@ -692,12 +692,18 @@ public abstract class Expr_Impl extends de.haumacher.msgbuf.data.AbstractDataObj
 
 	/** Serializes all fields that are written as XML attributes. */
 	protected void writeAttributes(javax.xml.stream.XMLStreamWriter out) throws javax.xml.stream.XMLStreamException {
-		out.writeAttribute(LABEL__XML_ATTR, getLabel());
+		if (internalIsXmlTextAttribute(getLabel())) {
+			out.writeAttribute(LABEL__XML_ATTR, getLabel());
+		}
 	}
 
 	/** Serializes all fields that are written as XML elements. */
 	protected void writeElements(javax.xml.stream.XMLStreamWriter out) throws javax.xml.stream.XMLStreamException {
-		// No element fields.
+		if (!internalIsXmlTextAttribute(getLabel())) {
+			out.writeStartElement(LABEL__XML_ATTR);
+			out.writeCharacters(getLabel());
+			out.writeEndElement();
+		}
 	}
 
 	/** Creates a new {@link test.nested.recursive.Expr} and reads properties from the content (attributes and inner tags) of the currently open element in the given {@link javax.xml.stream.XMLStreamReader}. */
@@ -772,6 +778,11 @@ public abstract class Expr_Impl extends de.haumacher.msgbuf.data.AbstractDataObj
 				case javax.xml.stream.XMLStreamConstants.END_ELEMENT: if (level == 0) { return; } else { level--; break; }
 			}
 		}
+	}
+
+	/** Whether the given text can be read back from an attribute value, where line breaks and tabs are normalized to blanks. */
+	private static boolean internalIsXmlTextAttribute(String text) {
+		return text == null || (text.indexOf('\n') < 0 && text.indexOf('\r') < 0 && text.indexOf('\t') < 0);
 	}
 
 }
