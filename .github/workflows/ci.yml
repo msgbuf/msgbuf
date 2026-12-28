@@ -44,6 +44,11 @@ jobs:
       - name: Build and test
         run: mvn -B -ntp -Prun-its clean install
 
+      # The build only reports that an integration test failed, the reason is in its own log.
+      - name: Show the logs of the integration tests
+        if: failure()
+        run: tail -n 200 msgbuf-generator-maven-plugin/target/it/*/build.log
+
       - name: Regenerate the checked-in generated sources
         working-directory: de.haumacher.msgbuf.generator
         run: |
