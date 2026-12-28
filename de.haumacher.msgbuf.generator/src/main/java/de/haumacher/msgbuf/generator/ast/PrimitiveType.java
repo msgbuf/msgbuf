@@ -141,52 +141,6 @@ public class PrimitiveType extends de.haumacher.msgbuf.generator.ast.Type {
 		public static Kind readKind(de.haumacher.msgbuf.json.JsonReader in) throws java.io.IOException {
 			return valueOfProtocol(in.nextString());
 		}
-
-		/** Writes this instance to the given binary output. */
-		public final void writeTo(de.haumacher.msgbuf.binary.DataWriter out) throws java.io.IOException {
-			switch (this) {
-				case INT_32: out.value(1); break;
-				case UINT_32: out.value(2); break;
-				case SINT_32: out.value(3); break;
-				case FIXED_32: out.value(4); break;
-				case SFIXED_32: out.value(5); break;
-				case INT_64: out.value(6); break;
-				case UINT_64: out.value(7); break;
-				case SINT_64: out.value(8); break;
-				case FIXED_64: out.value(9); break;
-				case SFIXED_64: out.value(10); break;
-				case BOOL: out.value(11); break;
-				case STRING: out.value(12); break;
-				case FLOAT: out.value(13); break;
-				case DOUBLE: out.value(14); break;
-				case BYTES: out.value(15); break;
-				case JSON: out.value(16); break;
-				default: out.value(0);
-			}
-		}
-
-		/** Reads a new instance from the given binary reader. */
-		public static Kind readKind(de.haumacher.msgbuf.binary.DataReader in) throws java.io.IOException {
-			switch (in.nextInt()) {
-				case 1: return INT_32;
-				case 2: return UINT_32;
-				case 3: return SINT_32;
-				case 4: return FIXED_32;
-				case 5: return SFIXED_32;
-				case 6: return INT_64;
-				case 7: return UINT_64;
-				case 8: return SINT_64;
-				case 9: return FIXED_64;
-				case 10: return SFIXED_64;
-				case 11: return BOOL;
-				case 12: return STRING;
-				case 13: return FLOAT;
-				case 14: return DOUBLE;
-				case 15: return BYTES;
-				case 16: return JSON;
-				default: return INT_32;
-			}
-		}
 	}
 
 	/**
