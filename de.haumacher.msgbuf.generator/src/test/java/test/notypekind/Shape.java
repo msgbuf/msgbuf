@@ -85,7 +85,7 @@ public interface Shape extends de.haumacher.msgbuf.data.DataObject, de.haumacher
 			case test.notypekind.Rectangle.RECTANGLE__TYPE_ID: result = test.notypekind.impl.Rectangle_Impl.readRectangle_Content(in); break;
 			case test.notypekind.Group.GROUP__TYPE_ID: result = test.notypekind.impl.Group_Impl.readGroup_Content(in); break;
 			case test.notypekind.Car.CAR__TYPE_ID: result = test.notypekind.impl.Car_Impl.readCar_Content(in); break;
-			default: result = null; while (in.hasNext()) {in.skipValue(); }
+			default: result = null; while (in.hasNext()) { in.nextName(); in.skipValue(); }
 		}
 		in.endObject();
 		return result;

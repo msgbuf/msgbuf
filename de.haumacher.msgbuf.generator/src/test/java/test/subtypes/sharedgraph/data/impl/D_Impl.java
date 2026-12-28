@@ -1,0 +1,207 @@
+package test.subtypes.sharedgraph.data.impl;
+
+/**
+ * Implementation of {@link test.subtypes.sharedgraph.data.D}.
+ */
+public class D_Impl extends test.subtypes.sharedgraph.data.impl.B_Impl implements test.subtypes.sharedgraph.data.D {
+
+	private int _d = 0;
+
+	/**
+	 * Creates a {@link D_Impl} instance.
+	 *
+	 * @see test.subtypes.sharedgraph.data.D#create()
+	 */
+	public D_Impl() {
+		super();
+	}
+
+	@Override
+	public TypeKind kind() {
+		return TypeKind.D;
+	}
+
+	@Override
+	public final int getD() {
+		return _d;
+	}
+
+	@Override
+	public test.subtypes.sharedgraph.data.D setD(int value) {
+		internalSetD(value);
+		return this;
+	}
+
+	/** Internal setter for {@link #getD()} without chain call utility. */
+	protected final void internalSetD(int value) {
+		_listener.beforeSet(this, D__PROP, value);
+		_d = value;
+		_listener.afterChanged(this, D__PROP);
+	}
+
+	@Override
+	public test.subtypes.sharedgraph.data.D setInner(test.subtypes.sharedgraph.data.R value) {
+		internalSetInner(value);
+		return this;
+	}
+
+	@Override
+	public test.subtypes.sharedgraph.data.D setC(int value) {
+		internalSetC(value);
+		return this;
+	}
+
+	@Override
+	public test.subtypes.sharedgraph.data.D setB(String value) {
+		internalSetB(value);
+		return this;
+	}
+
+	@Override
+	public test.subtypes.sharedgraph.data.D setA(String value) {
+		internalSetA(value);
+		return this;
+	}
+
+	@Override
+	public String jsonType() {
+		return D__TYPE;
+	}
+
+	@SuppressWarnings("hiding")
+	static final java.util.List<String> PROPERTIES;
+	static {
+		java.util.List<String> local = java.util.Arrays.asList(
+			D__PROP);
+		java.util.List<String> tmp = new java.util.ArrayList<>();
+		tmp.addAll(test.subtypes.sharedgraph.data.impl.B_Impl.PROPERTIES);
+		tmp.addAll(local);
+		PROPERTIES = java.util.Collections.unmodifiableList(tmp);
+	}
+
+	@SuppressWarnings("hiding")
+	static final java.util.Set<String> TRANSIENT_PROPERTIES;
+	static {
+		java.util.HashSet<String> tmp = new java.util.HashSet<>();
+		tmp.addAll(test.subtypes.sharedgraph.data.impl.B_Impl.TRANSIENT_PROPERTIES);
+		tmp.addAll(java.util.Arrays.asList(
+				));
+		TRANSIENT_PROPERTIES = java.util.Collections.unmodifiableSet(tmp);
+	}
+
+	@Override
+	public java.util.List<String> properties() {
+		return PROPERTIES;
+	}
+
+	@Override
+	public java.util.Set<String> transientProperties() {
+		return TRANSIENT_PROPERTIES;
+	}
+
+	@Override
+	public Object get(String field) {
+		switch (field) {
+			case D__PROP: return getD();
+			default: return super.get(field);
+		}
+	}
+
+	@Override
+	public void set(String field, Object value) {
+		switch (field) {
+			case D__PROP: internalSetD((int) value); break;
+			default: super.set(field, value); break;
+		}
+	}
+
+	@Override
+	protected void writeFields(de.haumacher.msgbuf.graph.Scope scope, de.haumacher.msgbuf.json.JsonWriter out) throws java.io.IOException {
+		super.writeFields(scope, out);
+		out.name(D__PROP);
+		out.value(getD());
+	}
+
+	@Override
+	public void writeFieldValue(de.haumacher.msgbuf.graph.Scope scope, de.haumacher.msgbuf.json.JsonWriter out, String field) throws java.io.IOException {
+		switch (field) {
+			case D__PROP: {
+				out.value(getD());
+				break;
+			}
+			default: super.writeFieldValue(scope, out, field);
+		}
+	}
+
+	@Override
+	public void readField(de.haumacher.msgbuf.graph.Scope scope, de.haumacher.msgbuf.json.JsonReader in, String field) throws java.io.IOException {
+		switch (field) {
+			case D__PROP: setD(in.nextInt()); break;
+			default: super.readField(scope, in, field);
+		}
+	}
+
+	/** XML element name representing a {@link test.subtypes.sharedgraph.data.D} type. */
+	public static final String D__XML_ELEMENT = "d";
+
+	/** XML attribute or element name of a {@link #getD} property. */
+	private static final String D__XML_ATTR = "d";
+
+	@Override
+	public String getXmlTagName() {
+		return D__XML_ELEMENT;
+	}
+
+	/** Serializes all fields that are written as XML attributes. */
+	@Override
+	protected void writeAttributes(javax.xml.stream.XMLStreamWriter out) throws javax.xml.stream.XMLStreamException {
+		super.writeAttributes(out);
+		out.writeAttribute(D__XML_ATTR, Integer.toString(getD()));
+	}
+
+	/** Serializes all fields that are written as XML elements. */
+	@Override
+	protected void writeElements(javax.xml.stream.XMLStreamWriter out) throws javax.xml.stream.XMLStreamException {
+		super.writeElements(out);
+		// No element fields.
+	}
+
+	/** Creates a new {@link test.subtypes.sharedgraph.data.D} and reads properties from the content (attributes and inner tags) of the currently open element in the given {@link javax.xml.stream.XMLStreamReader}. */
+	public static D_Impl readD_XmlContent(javax.xml.stream.XMLStreamReader in) throws javax.xml.stream.XMLStreamException {
+		D_Impl result = new D_Impl();
+		result.readContentXml(in);
+		return result;
+	}
+
+	@Override
+	protected void readFieldXmlAttribute(String name, String value) {
+		switch (name) {
+			case D__XML_ATTR: {
+				setD(Integer.parseInt(value));
+				break;
+			}
+			default: {
+				super.readFieldXmlAttribute(name, value);
+			}
+		}
+	}
+
+	@Override
+	protected void readFieldXmlElement(javax.xml.stream.XMLStreamReader in, String localName) throws javax.xml.stream.XMLStreamException {
+		switch (localName) {
+			case D__XML_ATTR: {
+				setD(Integer.parseInt(in.getElementText()));
+				break;
+			}
+			default: {
+				super.readFieldXmlElement(in, localName);
+			}
+		}
+	}
+
+	@Override
+	public <R,A,E extends Throwable> R visit(test.subtypes.sharedgraph.data.B.Visitor<R,A,E> v, A arg) throws E {
+		return v.visit(this, arg);
+	}
+
+}

@@ -4,10 +4,48 @@ package test.openworld.deep.base;
  * Holder of values of the hierarchy in single, repeated and nested fields.
  */
 public interface Zoo extends de.haumacher.msgbuf.data.DataObject, de.haumacher.msgbuf.observer.Observable, de.haumacher.msgbuf.xml.XmlSerializable {
+
+	/** Type codes for the {@link test.openworld.deep.base.Zoo} hierarchy. */
+	public enum TypeKind {
+
+		/** Type literal for {@link test.openworld.deep.base.Zoo}. */
+		ZOO,
+		;
+
+	}
+
+	/** Registry for dynamically registered subtypes. */
+	static final java.util.Map<String, de.haumacher.msgbuf.data.Factory<? extends test.openworld.deep.base.Zoo>> REGISTRY = new java.util.HashMap<>();
+
+	/**
+	 * Registers a subtype factory for polymorphic deserialization.
+	 */
+	static void register(String typeId, de.haumacher.msgbuf.data.Factory<? extends test.openworld.deep.base.Zoo> factory) {
+		REGISTRY.put(typeId, factory);
+	}
 	/**
 	 * A nested message with fields of the hierarchy.
 	 */
 	public interface Aviary extends de.haumacher.msgbuf.data.DataObject, de.haumacher.msgbuf.observer.Observable, de.haumacher.msgbuf.xml.XmlSerializable {
+
+		/** Type codes for the {@link test.openworld.deep.base.Zoo.Aviary} hierarchy. */
+		public enum TypeKind {
+
+			/** Type literal for {@link test.openworld.deep.base.Zoo.Aviary}. */
+			AVIARY,
+			;
+
+		}
+
+		/** Registry for dynamically registered subtypes. */
+		static final java.util.Map<String, de.haumacher.msgbuf.data.Factory<? extends test.openworld.deep.base.Zoo.Aviary>> REGISTRY = new java.util.HashMap<>();
+
+		/**
+		 * Registers a subtype factory for polymorphic deserialization.
+		 */
+		static void register(String typeId, de.haumacher.msgbuf.data.Factory<? extends test.openworld.deep.base.Zoo.Aviary> factory) {
+			REGISTRY.put(typeId, factory);
+		}
 
 		/**
 		 * Creates a {@link test.openworld.deep.base.Zoo.Aviary} instance.
@@ -24,6 +62,9 @@ public interface Zoo extends de.haumacher.msgbuf.data.DataObject, de.haumacher.m
 
 		/** @see #getResidents() */
 		String RESIDENTS__PROP = "residents";
+
+		/** The type code of this instance. */
+		TypeKind kind();
 
 		test.openworld.deep.base.Bird getBoss();
 
@@ -62,9 +103,42 @@ public interface Zoo extends de.haumacher.msgbuf.data.DataObject, de.haumacher.m
 
 		/** Reads a new instance from the given reader. */
 		static test.openworld.deep.base.Zoo.Aviary readAviary(de.haumacher.msgbuf.json.JsonReader in) throws java.io.IOException {
+			if (in.peek() == de.haumacher.msgbuf.json.JsonToken.BEGIN_ARRAY) {
+				// A value of a subtype with its type.
+				test.openworld.deep.base.Zoo.Aviary result;
+				in.beginArray();
+				String type = in.nextString();
+				switch (type) {
+					case test.openworld.deep.base.Zoo.Aviary.AVIARY__TYPE: result = test.openworld.deep.base.Zoo.Aviary.readAviary(in); break;
+					default: {
+						de.haumacher.msgbuf.data.TypeRegistryLoader.ensureLoaded();
+						de.haumacher.msgbuf.data.Factory<? extends test.openworld.deep.base.Zoo.Aviary> factory = test.openworld.deep.base.Zoo.Aviary.REGISTRY.get(type);
+						if (factory != null) {
+							result = factory.create();
+							result.readContent(in);
+						} else {
+							in.skipValue();
+							result = null;
+						}
+					} break;
+				}
+				in.endArray();
+				return result;
+			}
+
 			test.openworld.deep.base.impl.Zoo_Impl.Aviary_Impl result = new test.openworld.deep.base.impl.Zoo_Impl.Aviary_Impl();
 			result.readContent(in);
 			return result;
+		}
+
+		/** Registry for dynamically registered subtypes by their XML element names. */
+		static final java.util.Map<String, de.haumacher.msgbuf.data.Factory<? extends test.openworld.deep.base.Zoo.Aviary>> XML_REGISTRY = new java.util.HashMap<>();
+
+		/**
+		 * Registers a subtype factory for reading elements with the given name in XML format.
+		 */
+		static void registerXml(String elementName, de.haumacher.msgbuf.data.Factory<? extends test.openworld.deep.base.Zoo.Aviary> factory) {
+			XML_REGISTRY.put(elementName, factory);
 		}
 
 		/** Creates a new {@link Aviary} and reads properties from the content (attributes and inner tags) of the currently open element in the given {@link javax.xml.stream.XMLStreamReader}. */
@@ -99,6 +173,9 @@ public interface Zoo extends de.haumacher.msgbuf.data.DataObject, de.haumacher.m
 
 	/** @see #getAviary() */
 	String AVIARY__PROP = "aviary";
+
+	/** The type code of this instance. */
+	TypeKind kind();
 
 	test.openworld.deep.base.Animal getStar();
 
@@ -178,9 +255,42 @@ public interface Zoo extends de.haumacher.msgbuf.data.DataObject, de.haumacher.m
 
 	/** Reads a new instance from the given reader. */
 	static test.openworld.deep.base.Zoo readZoo(de.haumacher.msgbuf.json.JsonReader in) throws java.io.IOException {
+		if (in.peek() == de.haumacher.msgbuf.json.JsonToken.BEGIN_ARRAY) {
+			// A value of a subtype with its type.
+			test.openworld.deep.base.Zoo result;
+			in.beginArray();
+			String type = in.nextString();
+			switch (type) {
+				case Zoo.ZOO__TYPE: result = test.openworld.deep.base.Zoo.readZoo(in); break;
+				default: {
+					de.haumacher.msgbuf.data.TypeRegistryLoader.ensureLoaded();
+					de.haumacher.msgbuf.data.Factory<? extends test.openworld.deep.base.Zoo> factory = test.openworld.deep.base.Zoo.REGISTRY.get(type);
+					if (factory != null) {
+						result = factory.create();
+						result.readContent(in);
+					} else {
+						in.skipValue();
+						result = null;
+					}
+				} break;
+			}
+			in.endArray();
+			return result;
+		}
+
 		test.openworld.deep.base.impl.Zoo_Impl result = new test.openworld.deep.base.impl.Zoo_Impl();
 		result.readContent(in);
 		return result;
+	}
+
+	/** Registry for dynamically registered subtypes by their XML element names. */
+	static final java.util.Map<String, de.haumacher.msgbuf.data.Factory<? extends test.openworld.deep.base.Zoo>> XML_REGISTRY = new java.util.HashMap<>();
+
+	/**
+	 * Registers a subtype factory for reading elements with the given name in XML format.
+	 */
+	static void registerXml(String elementName, de.haumacher.msgbuf.data.Factory<? extends test.openworld.deep.base.Zoo> factory) {
+		XML_REGISTRY.put(elementName, factory);
 	}
 
 	/** Creates a new {@link Zoo} and reads properties from the content (attributes and inner tags) of the currently open element in the given {@link javax.xml.stream.XMLStreamReader}. */

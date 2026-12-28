@@ -124,7 +124,7 @@ export interface ButtonStateJson {
 }
 
 /**
- * Concrete base class: JSON has no type information.
+ * Concrete base class: JSON has type information only for a specialization.
  */
 export interface BaseJson {
 	name: string;
@@ -135,6 +135,13 @@ export interface BaseJson {
  */
 export interface DerivedJson extends BaseJson {
 	extra: number;
+}
+
+/**
+ * Creates the type-tagged JSON representation of a {@link DerivedJson}.
+ */
+export function tagDerived(self: DerivedJson): ['Derived', DerivedJson] {
+	return ['Derived', self];
 }
 
 /**

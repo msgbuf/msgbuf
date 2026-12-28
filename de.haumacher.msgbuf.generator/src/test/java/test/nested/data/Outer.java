@@ -89,7 +89,7 @@ public interface Outer extends de.haumacher.msgbuf.data.DataObject, de.haumacher
 				case test.nested.data.Outer.Circle.CIRCLE__TYPE_ID: result = test.nested.data.impl.Outer_Impl.Circle_Impl.readCircle_Content(in); break;
 				case test.nested.data.Outer.Square.SQUARE__TYPE_ID: result = test.nested.data.impl.Outer_Impl.Square_Impl.readSquare_Content(in); break;
 				case test.nested.data.Triangle.TRIANGLE__TYPE_ID: result = test.nested.data.impl.Triangle_Impl.readTriangle_Content(in); break;
-				default: result = null; while (in.hasNext()) {in.skipValue(); }
+				default: result = null; while (in.hasNext()) { in.nextName(); in.skipValue(); }
 			}
 			in.endObject();
 			return result;

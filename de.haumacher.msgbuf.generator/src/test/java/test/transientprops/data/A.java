@@ -33,6 +33,9 @@ public interface A extends de.haumacher.msgbuf.data.DataObject, de.haumacher.msg
 	/** @see #getX2() */
 	String X_2__PROP = "x2";
 
+	/** Identifier for the {@link test.transientprops.data.A} type in binary format. */
+	static final int A__TYPE_ID = 1;
+
 	/** Identifier for the property {@link #getX1()} in binary format. */
 	static final int X_1__ID = 1;
 
@@ -61,15 +64,46 @@ public interface A extends de.haumacher.msgbuf.data.DataObject, de.haumacher.msg
 
 	/** Reads a new instance from the given reader. */
 	static test.transientprops.data.A readA(de.haumacher.msgbuf.json.JsonReader in) throws java.io.IOException {
+		if (in.peek() == de.haumacher.msgbuf.json.JsonToken.BEGIN_ARRAY) {
+			// A value of a subtype with its type.
+			test.transientprops.data.A result;
+			in.beginArray();
+			String type = in.nextString();
+			switch (type) {
+				case A.A__TYPE: result = test.transientprops.data.A.readA(in); break;
+				case B.B__TYPE: result = test.transientprops.data.B.readB(in); break;
+				case C.C__TYPE: result = test.transientprops.data.C.readC(in); break;
+				default: in.skipValue(); result = null; break;
+			}
+			in.endArray();
+			return result;
+		}
+
 		test.transientprops.data.impl.A_Impl result = new test.transientprops.data.impl.A_Impl();
 		result.readContent(in);
 		return result;
 	}
 
+	/** The binary identifier for this concrete type in the polymorphic {@link test.transientprops.data.A} hierarchy. */
+	abstract int typeId();
+
 	/** Reads a new instance from the given reader. */
 	static test.transientprops.data.A readA(de.haumacher.msgbuf.binary.DataReader in) throws java.io.IOException {
 		in.beginObject();
-		test.transientprops.data.A result = test.transientprops.data.impl.A_Impl.readA_Content(in);
+		test.transientprops.data.A result;
+		int field = in.hasNext() ? in.nextName() : -1;
+		if (field == 0) {
+			int type = in.nextInt();
+			switch (type) {
+				case test.transientprops.data.A.A__TYPE_ID: result = test.transientprops.data.impl.A_Impl.readA_Content(in); break;
+				case test.transientprops.data.B.B__TYPE_ID: result = test.transientprops.data.impl.B_Impl.readB_Content(in); break;
+				case test.transientprops.data.C.C__TYPE_ID: result = test.transientprops.data.impl.C_Impl.readC_Content(in); break;
+				default: result = null; while (in.hasNext()) { in.nextName(); in.skipValue(); }
+			}
+		} else {
+			// A value of exactly this type.
+			result = test.transientprops.data.impl.A_Impl.readA_Content(in, field);
+		}
 		in.endObject();
 		return result;
 	}

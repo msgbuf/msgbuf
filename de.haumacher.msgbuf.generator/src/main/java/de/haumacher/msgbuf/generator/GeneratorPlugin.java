@@ -6,7 +6,9 @@ package de.haumacher.msgbuf.generator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Function;
 
+import de.haumacher.msgbuf.generator.ast.DefinitionFile;
 import de.haumacher.msgbuf.generator.ast.Field;
 import de.haumacher.msgbuf.generator.ast.MessageDef;
 import de.haumacher.msgbuf.generator.ast.Option;
@@ -121,6 +123,20 @@ public interface GeneratorPlugin {
 		// No additional identifiers by default.
 	}
 
+	/**
+	 * Checks whether this plug-in can generate code for the given file.
+	 *
+	 * @param file
+	 *        The file to generate code for.
+	 * @param source
+	 *        Description of a file for error messages.
+	 * @param errors
+	 *        The errors to add to.
+	 */
+	default void validate(DefinitionFile file, Function<DefinitionFile, String> source, List<String> errors) {
+		// No additional checks by default.
+	}
+
 	/** 
 	 * {@link GeneratorPlugin} that does not generate any output.
 	 */
@@ -168,6 +184,12 @@ public interface GeneratorPlugin {
 			public void addTypeIds(Map<String, Option> options, MessageDef def, Map<String, String> typeIds) {
 				self.addTypeIds(options, def, typeIds);
 				next.addTypeIds(options, def, typeIds);
+			}
+
+			@Override
+			public void validate(DefinitionFile file, Function<DefinitionFile, String> source, List<String> errors) {
+				self.validate(file, source, errors);
+				next.validate(file, source, errors);
 			}
 			
 			@Override

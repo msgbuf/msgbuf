@@ -21,6 +21,9 @@ public class Derived extends test.xmllists.nointerfaces.data.Base {
 	/** @see #getChildren() */
 	public static final String CHILDREN__PROP = "children";
 
+	/** Identifier for the {@link test.xmllists.nointerfaces.data.Derived} type in binary format. */
+	static final int DERIVED__TYPE_ID = 2;
+
 	/** Identifier for the property {@link #getId()} in binary format. */
 	static final int ID__ID = 8;
 
@@ -73,6 +76,11 @@ public class Derived extends test.xmllists.nointerfaces.data.Base {
 	 */
 	protected Derived() {
 		super();
+	}
+
+	@Override
+	public TypeKind kind() {
+		return TypeKind.DERIVED;
 	}
 
 	public final String getId() {
@@ -361,6 +369,11 @@ public class Derived extends test.xmllists.nointerfaces.data.Base {
 		}
 	}
 
+	/** The binary identifier for this concrete type in the polymorphic {@link test.xmllists.nointerfaces.data.Derived} hierarchy. */
+	public int typeId() {
+		return DERIVED__TYPE_ID;
+	}
+
 	@Override
 	protected void writeFields(de.haumacher.msgbuf.binary.DataWriter out) throws java.io.IOException {
 		super.writeFields(out);
@@ -380,7 +393,7 @@ public class Derived extends test.xmllists.nointerfaces.data.Base {
 			java.util.List<test.xmllists.nointerfaces.data.Derived> values = getChildren();
 			out.beginArray(de.haumacher.msgbuf.binary.DataType.OBJECT, values.size());
 			for (test.xmllists.nointerfaces.data.Derived x : values) {
-				x.writeTo(out);
+				test.xmllists.nointerfaces.data.Derived.writeDerived_Content(out, x);
 			}
 			out.endArray();
 		}
@@ -399,6 +412,13 @@ public class Derived extends test.xmllists.nointerfaces.data.Base {
 		test.xmllists.nointerfaces.data.Derived result = new Derived();
 		result.readContent(in);
 		return result;
+	}
+
+	/** Helper for writing a value of a field of type {@link test.xmllists.nointerfaces.data.Derived}, with type ID only for a value of a subtype. */
+	public static void writeDerived_Content(de.haumacher.msgbuf.binary.DataWriter out, test.xmllists.nointerfaces.data.Derived value) throws java.io.IOException {
+		out.beginObject();
+		value.writeFields(out);
+		out.endObject();
 	}
 
 	@Override

@@ -194,4 +194,11 @@ export interface LogJson {
 	events: AnyEventJson[];
 
 	latest: Record<string, AnyChangeJson>;
+
+	/**
+	 * May also be a specialization of another file.
+	 */
+	ping?: PingJson | [string, PingJson];
+
+	pings: Record<string, PingJson | [string, PingJson]>;
 }

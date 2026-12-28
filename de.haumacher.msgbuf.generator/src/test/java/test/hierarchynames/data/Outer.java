@@ -98,7 +98,7 @@ public interface Outer extends de.haumacher.msgbuf.data.DataObject, de.haumacher
 			test.hierarchynames.data.Outer.Shape result;
 			switch (type) {
 				case test.hierarchynames.data.Item.ITEM__TYPE_ID: result = test.hierarchynames.data.impl.Item_Impl.readItem_Content(in); break;
-				default: result = null; while (in.hasNext()) {in.skipValue(); }
+				default: result = null; while (in.hasNext()) { in.nextName(); in.skipValue(); }
 			}
 			in.endObject();
 			return result;

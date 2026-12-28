@@ -4,6 +4,25 @@ package test.nested.owbase;
  * An OpenWorld hierarchy with a nested abstract root (issue #16).
  */
 public interface Events extends de.haumacher.msgbuf.data.DataObject, de.haumacher.msgbuf.observer.Observable, de.haumacher.msgbuf.xml.XmlSerializable {
+
+	/** Type codes for the {@link test.nested.owbase.Events} hierarchy. */
+	public enum TypeKind {
+
+		/** Type literal for {@link test.nested.owbase.Events}. */
+		EVENTS,
+		;
+
+	}
+
+	/** Registry for dynamically registered subtypes. */
+	static final java.util.Map<String, de.haumacher.msgbuf.data.Factory<? extends test.nested.owbase.Events>> REGISTRY = new java.util.HashMap<>();
+
+	/**
+	 * Registers a subtype factory for polymorphic deserialization.
+	 */
+	static void register(String typeId, de.haumacher.msgbuf.data.Factory<? extends test.nested.owbase.Events> factory) {
+		REGISTRY.put(typeId, factory);
+	}
 	/**
 	 * Nested abstract root, extended from another file.
 	 */
@@ -128,6 +147,30 @@ public interface Events extends de.haumacher.msgbuf.data.DataObject, de.haumache
 
 		/** Reads a new instance from the given reader. */
 		static test.nested.owbase.Events.TextEvent readTextEvent(de.haumacher.msgbuf.json.JsonReader in) throws java.io.IOException {
+			if (in.peek() == de.haumacher.msgbuf.json.JsonToken.BEGIN_ARRAY) {
+				// A value of a subtype with its type.
+				test.nested.owbase.Events.TextEvent result;
+				in.beginArray();
+				String type = in.nextString();
+				switch (type) {
+					case test.nested.owbase.Events.TextEvent.TEXT_EVENT__TYPE: result = test.nested.owbase.Events.TextEvent.readTextEvent(in); break;
+					default: {
+						de.haumacher.msgbuf.data.TypeRegistryLoader.ensureLoaded();
+						de.haumacher.msgbuf.data.Factory<? extends test.nested.owbase.Events.Event> factory = test.nested.owbase.Events.Event.REGISTRY.get(type);
+						test.nested.owbase.Events.Event instance = factory == null ? null : factory.create();
+						if (instance instanceof test.nested.owbase.Events.TextEvent) {
+							result = (test.nested.owbase.Events.TextEvent) instance;
+							result.readContent(in);
+						} else {
+							in.skipValue();
+							result = null;
+						}
+					} break;
+				}
+				in.endArray();
+				return result;
+			}
+
 			test.nested.owbase.impl.Events_Impl.TextEvent_Impl result = new test.nested.owbase.impl.Events_Impl.TextEvent_Impl();
 			result.readContent(in);
 			return result;
@@ -154,6 +197,9 @@ public interface Events extends de.haumacher.msgbuf.data.DataObject, de.haumache
 	/** @see #getEvents() */
 	String EVENTS__PROP = "events";
 
+	/** The type code of this instance. */
+	TypeKind kind();
+
 	java.util.List<test.nested.owbase.Events.Event> getEvents();
 
 	/**
@@ -179,9 +225,42 @@ public interface Events extends de.haumacher.msgbuf.data.DataObject, de.haumache
 
 	/** Reads a new instance from the given reader. */
 	static test.nested.owbase.Events readEvents(de.haumacher.msgbuf.json.JsonReader in) throws java.io.IOException {
+		if (in.peek() == de.haumacher.msgbuf.json.JsonToken.BEGIN_ARRAY) {
+			// A value of a subtype with its type.
+			test.nested.owbase.Events result;
+			in.beginArray();
+			String type = in.nextString();
+			switch (type) {
+				case Events.EVENTS__TYPE: result = test.nested.owbase.Events.readEvents(in); break;
+				default: {
+					de.haumacher.msgbuf.data.TypeRegistryLoader.ensureLoaded();
+					de.haumacher.msgbuf.data.Factory<? extends test.nested.owbase.Events> factory = test.nested.owbase.Events.REGISTRY.get(type);
+					if (factory != null) {
+						result = factory.create();
+						result.readContent(in);
+					} else {
+						in.skipValue();
+						result = null;
+					}
+				} break;
+			}
+			in.endArray();
+			return result;
+		}
+
 		test.nested.owbase.impl.Events_Impl result = new test.nested.owbase.impl.Events_Impl();
 		result.readContent(in);
 		return result;
+	}
+
+	/** Registry for dynamically registered subtypes by their XML element names. */
+	static final java.util.Map<String, de.haumacher.msgbuf.data.Factory<? extends test.nested.owbase.Events>> XML_REGISTRY = new java.util.HashMap<>();
+
+	/**
+	 * Registers a subtype factory for reading elements with the given name in XML format.
+	 */
+	static void registerXml(String elementName, de.haumacher.msgbuf.data.Factory<? extends test.nested.owbase.Events> factory) {
+		XML_REGISTRY.put(elementName, factory);
 	}
 
 	/** Creates a new {@link Events} and reads properties from the content (attributes and inner tags) of the currently open element in the given {@link javax.xml.stream.XMLStreamReader}. */

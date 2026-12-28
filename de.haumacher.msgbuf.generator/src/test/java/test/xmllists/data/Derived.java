@@ -21,6 +21,9 @@ public interface Derived extends test.xmllists.data.Base {
 	/** @see #getChildren() */
 	String CHILDREN__PROP = "children";
 
+	/** Identifier for the {@link test.xmllists.data.Derived} type in binary format. */
+	static final int DERIVED__TYPE_ID = 2;
+
 	/** Identifier for the property {@link #getId()} in binary format. */
 	static final int ID__ID = 8;
 

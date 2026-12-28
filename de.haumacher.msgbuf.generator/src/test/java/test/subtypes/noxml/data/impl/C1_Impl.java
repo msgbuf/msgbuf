@@ -1,0 +1,174 @@
+package test.subtypes.noxml.data.impl;
+
+/**
+ * Implementation of {@link test.subtypes.noxml.data.C1}.
+ */
+public class C1_Impl extends test.subtypes.noxml.data.impl.A_Impl implements test.subtypes.noxml.data.C1 {
+
+	private int _c = 0;
+
+	/**
+	 * Creates a {@link C1_Impl} instance.
+	 *
+	 * @see test.subtypes.noxml.data.C1#create()
+	 */
+	public C1_Impl() {
+		super();
+	}
+
+	@Override
+	public TypeKind kind() {
+		return TypeKind.C_1;
+	}
+
+	@Override
+	public final int getC() {
+		return _c;
+	}
+
+	@Override
+	public test.subtypes.noxml.data.C1 setC(int value) {
+		internalSetC(value);
+		return this;
+	}
+
+	/** Internal setter for {@link #getC()} without chain call utility. */
+	protected final void internalSetC(int value) {
+		_listener.beforeSet(this, C__PROP, value);
+		_c = value;
+		_listener.afterChanged(this, C__PROP);
+	}
+
+	@Override
+	public test.subtypes.noxml.data.C1 setB(String value) {
+		internalSetB(value);
+		return this;
+	}
+
+	@Override
+	public test.subtypes.noxml.data.C1 setA(String value) {
+		internalSetA(value);
+		return this;
+	}
+
+	@Override
+	public String jsonType() {
+		return C_1__TYPE;
+	}
+
+	@SuppressWarnings("hiding")
+	static final java.util.List<String> PROPERTIES;
+	static {
+		java.util.List<String> local = java.util.Arrays.asList(
+			C__PROP);
+		java.util.List<String> tmp = new java.util.ArrayList<>();
+		tmp.addAll(test.subtypes.noxml.data.impl.A_Impl.PROPERTIES);
+		tmp.addAll(local);
+		PROPERTIES = java.util.Collections.unmodifiableList(tmp);
+	}
+
+	@SuppressWarnings("hiding")
+	static final java.util.Set<String> TRANSIENT_PROPERTIES;
+	static {
+		java.util.HashSet<String> tmp = new java.util.HashSet<>();
+		tmp.addAll(test.subtypes.noxml.data.impl.A_Impl.TRANSIENT_PROPERTIES);
+		tmp.addAll(java.util.Arrays.asList(
+				));
+		TRANSIENT_PROPERTIES = java.util.Collections.unmodifiableSet(tmp);
+	}
+
+	@Override
+	public java.util.List<String> properties() {
+		return PROPERTIES;
+	}
+
+	@Override
+	public java.util.Set<String> transientProperties() {
+		return TRANSIENT_PROPERTIES;
+	}
+
+	@Override
+	public Object get(String field) {
+		switch (field) {
+			case C__PROP: return getC();
+			default: return super.get(field);
+		}
+	}
+
+	@Override
+	public void set(String field, Object value) {
+		switch (field) {
+			case C__PROP: internalSetC((int) value); break;
+			default: super.set(field, value); break;
+		}
+	}
+
+	@Override
+	protected void writeFields(de.haumacher.msgbuf.json.JsonWriter out) throws java.io.IOException {
+		super.writeFields(out);
+		out.name(C__PROP);
+		out.value(getC());
+	}
+
+	@Override
+	protected void readField(de.haumacher.msgbuf.json.JsonReader in, String field) throws java.io.IOException {
+		switch (field) {
+			case C__PROP: setC(in.nextInt()); break;
+			default: super.readField(in, field);
+		}
+	}
+
+	@Override
+	public int typeId() {
+		return C_1__TYPE_ID;
+	}
+
+	@Override
+	protected void writeFields(de.haumacher.msgbuf.binary.DataWriter out) throws java.io.IOException {
+		super.writeFields(out);
+		out.name(C__ID);
+		out.value(getC());
+	}
+
+	/** Helper for creating an object of type {@link test.subtypes.noxml.data.C1} from a polymorphic composition. */
+	public static test.subtypes.noxml.data.C1 readC1_Content(de.haumacher.msgbuf.binary.DataReader in) throws java.io.IOException {
+		test.subtypes.noxml.data.impl.C1_Impl result = new C1_Impl();
+		result.readContent(in);
+		return result;
+	}
+
+	/** Helper for creating an object of type {@link test.subtypes.noxml.data.C1}, if the name of its first field has already been read (negative, if there is no field). */
+	public static test.subtypes.noxml.data.C1 readC1_Content(de.haumacher.msgbuf.binary.DataReader in, int field) throws java.io.IOException {
+		test.subtypes.noxml.data.impl.C1_Impl result = new C1_Impl();
+		if (field >= 0) {
+			result.readField(in, field);
+		}
+		result.readContent(in);
+		return result;
+	}
+
+	/** Helper for writing a value of a field of type {@link test.subtypes.noxml.data.C1}, with type ID only for a value of a subtype. */
+	public static void writeC1_Content(de.haumacher.msgbuf.binary.DataWriter out, test.subtypes.noxml.data.C1 value) throws java.io.IOException {
+		if (value.typeId() != C_1__TYPE_ID) {
+			value.writeTo(out);
+			return;
+		}
+		out.beginObject();
+		((C1_Impl) value).writeFields(out);
+		out.endObject();
+	}
+
+	@Override
+	protected void readField(de.haumacher.msgbuf.binary.DataReader in, int field) throws java.io.IOException {
+		switch (field) {
+			case C__ID: setC(in.nextInt()); break;
+			default: super.readField(in, field);
+		}
+	}
+
+	@Override
+	public <R,A,E extends Throwable> R visit(test.subtypes.noxml.data.A.Visitor<R,A,E> v, A arg) throws E {
+		return v.visit(this, arg);
+	}
+
+}

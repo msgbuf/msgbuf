@@ -324,6 +324,11 @@ public class Derived_Impl extends test.xmllists.data.impl.Base_Impl implements t
 	}
 
 	@Override
+	public int typeId() {
+		return DERIVED__TYPE_ID;
+	}
+
+	@Override
 	protected void writeFields(de.haumacher.msgbuf.binary.DataWriter out) throws java.io.IOException {
 		super.writeFields(out);
 		out.name(ID__ID);
@@ -342,7 +347,7 @@ public class Derived_Impl extends test.xmllists.data.impl.Base_Impl implements t
 			java.util.List<test.xmllists.data.Derived> values = getChildren();
 			out.beginArray(de.haumacher.msgbuf.binary.DataType.OBJECT, values.size());
 			for (test.xmllists.data.Derived x : values) {
-				x.writeTo(out);
+				test.xmllists.data.impl.Derived_Impl.writeDerived_Content(out, x);
 			}
 			out.endArray();
 		}
@@ -353,6 +358,13 @@ public class Derived_Impl extends test.xmllists.data.impl.Base_Impl implements t
 		test.xmllists.data.impl.Derived_Impl result = new Derived_Impl();
 		result.readContent(in);
 		return result;
+	}
+
+	/** Helper for writing a value of a field of type {@link test.xmllists.data.Derived}, with type ID only for a value of a subtype. */
+	public static void writeDerived_Content(de.haumacher.msgbuf.binary.DataWriter out, test.xmllists.data.Derived value) throws java.io.IOException {
+		out.beginObject();
+		((Derived_Impl) value).writeFields(out);
+		out.endObject();
 	}
 
 	@Override

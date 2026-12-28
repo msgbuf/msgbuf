@@ -215,6 +215,7 @@ public class Generator {
 			if (!_importedFiles.contains(file)) {
 				validateFieldNames(file, errors);
 				validateFormatReferences(file, plugin, errors);
+				plugin.validate(file, this::sourceDescription, errors);
 			}
 		}
 		validateHierarchyNames(plugin, errors);
@@ -648,9 +649,9 @@ public class Generator {
 	 * Rejects messages of a hierarchy whose identifiers in the generated code clash.
 	 *
 	 * <ul>
-	 * <li>The concrete specializations of an abstract message must have distinct type IDs in all
+	 * <li>The concrete messages of a hierarchy must have distinct type IDs in all
 	 * generated formats (the JSON type ID, explicit binary type IDs and plug-in identifiers such as
-	 * XML element names). The readers of the abstract message dispatch on these IDs (and the
+	 * XML element names). The readers of a message with subtypes dispatch on these IDs (and the
 	 * registry of an <code>option OpenWorld</code> hierarchy is keyed by them), so equal IDs
 	 * produce duplicate case labels or ambiguous data.</li>
 	 * <li>The concrete messages of a hierarchy must have distinct constants in its
@@ -677,7 +678,7 @@ public class Generator {
 
 		Set<String> reported = new HashSet<>();
 		for (MessageDef message : messages) {
-			if (message.isAbstract()) {
+			if (message.isAbstract() || !message.getSpecializations().isEmpty()) {
 				validateTypeIds(message, plugin, reported, errors);
 			}
 		}
@@ -712,6 +713,9 @@ public class Generator {
 
 	private void validateTypeIds(MessageDef generalization, GeneratorPlugin plugin, Set<String> reported, List<String> errors) {
 		List<MessageDef> specializations = new ArrayList<>();
+		if (!generalization.isAbstract()) {
+			specializations.add(generalization);
+		}
 		addConcreteSpecializations(generalization, specializations, new HashSet<>());
 		List<Map<String, String>> ids = new ArrayList<>();
 		for (MessageDef specialization : specializations) {

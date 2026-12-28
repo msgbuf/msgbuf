@@ -7,16 +7,19 @@ import static de.haumacher.msgbuf.generator.CodeConvention.*;
 
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Function;
 
 import de.haumacher.msgbuf.generator.AbstractMessageGenerator;
 import de.haumacher.msgbuf.generator.CodeConvention;
 import de.haumacher.msgbuf.generator.GeneratorPlugin;
 import de.haumacher.msgbuf.generator.ast.CustomType;
 import de.haumacher.msgbuf.generator.ast.Definition;
+import de.haumacher.msgbuf.generator.ast.DefinitionFile;
 import de.haumacher.msgbuf.generator.ast.EnumDef;
 import de.haumacher.msgbuf.generator.ast.Field;
 import de.haumacher.msgbuf.generator.ast.MessageDef;
@@ -103,7 +106,7 @@ public class XmlStreamingPlugin implements GeneratorPlugin {
 		return new AbstractMessageGenerator(options) {
 			@Override
 			protected void generate() {
-				if (isOpenWorld(options) && def.isAbstract() && !def.hasExtends()) {
+				if (isOpenWorld(options) && !def.hasExtends()) {
 					nl();
 					line("/** Registry for dynamically registered subtypes by their XML element names. */");
 					line("static final java.util.Map<String, de.haumacher.msgbuf.data.Factory<? extends " + qTypeName(def) + ">> " + XML_REGISTRY + " = new java.util.HashMap<>();");
@@ -266,12 +269,26 @@ public class XmlStreamingPlugin implements GeneratorPlugin {
 										}
 										line("}");
 									} else {
-										if (((MessageDef) typeDefinition).isAbstract()) {
+										MessageDef targetDef = (MessageDef) typeDefinition;
+										String value = CodeConvention.getterName(field) + "()";
+										if (targetDef.isAbstract()) {
 											// Create element encoding the type.
-											line(CodeConvention.getterName(field) + "()" + ".writeTo(out);");
+											line(value + ".writeTo(out);");
+										} else if (Util.mayHaveSubtypes(targetDef)) {
+											line("if (" + qImplName(targetDef) + "." + xmlTypeNameConstant(targetDef) + ".equals(" + value + ".getXmlTagName())) {");
+											{
+												// Embed into field element.
+												line(value + ".writeContent(out);");
+											}
+											line("} else {");
+											{
+												line("// Create element encoding the subtype.");
+												line(value + ".writeTo(out);");
+											}
+											line("}");
 										} else {
 											// Embed into field element.
-											line(CodeConvention.getterName(field) + "()" + ".writeContent(out);");
+											line(value + ".writeContent(out);");
 										}
 									}
 									line("out.writeEndElement();");
@@ -305,25 +322,7 @@ public class XmlStreamingPlugin implements GeneratorPlugin {
 								nl();
 							}
 							
-							line("default: {");
-							{
-								if (isOpenWorld(options)) {
-									// Types of other files are only known through the registry of the hierarchy root.
-									String root = qTypeName(openWorldRoot(def));
-									line("de.haumacher.msgbuf.data.Factory<? extends " + root + "> factory = " + root + "." + XML_REGISTRY + ".get(in.getLocalName());");
-									line(root + " instance = factory == null ? null : factory.create();");
-									line("if (instance instanceof " + implName(def) + ") {");
-									{
-										line(implName(def) + " result = (" + implName(def) + ") instance;");
-										line("result.readContentXml(in);");
-										line("return result;");
-									}
-									line("}");
-								}
-								line("internalSkipUntilMatchingEndElement(in);");
-								line("return null;");
-							}
-							line("}");
+							readOtherXmlType();
 						}
 						line("}");
 					} else {
@@ -333,6 +332,11 @@ public class XmlStreamingPlugin implements GeneratorPlugin {
 					}
 				}
 				line("}");
+
+				if (!def.isAbstract() && Util.mayHaveSubtypes(def)) {
+					generateReadXmlElement();
+					generateReadXmlField();
+				}
 				
 				if (!def.hasExtends()) {
 					nl();
@@ -475,7 +479,8 @@ public class XmlStreamingPlugin implements GeneratorPlugin {
 												line(setterName(field) + "(" + qImplName(targetDef) + "." + readXmlContent(targetDef) + "(in)" + ");"); 
 												line("internalSkipUntilMatchingEndElement(in);");
 											} else {
-												line(setterName(field) + "(" + qImplName(targetDef) + "." + readXmlContent(targetDef) + "(in)" + ");"); 
+												String reader = Util.mayHaveSubtypes(targetDef) ? readXmlField(targetDef) : readXmlContent(targetDef);
+												line(setterName(field) + "(" + qImplName(targetDef) + "." + reader + "(in)" + ");"); 
 											}
 										}
 										line("break;");
@@ -547,12 +552,170 @@ public class XmlStreamingPlugin implements GeneratorPlugin {
 							
 							MessageDef targetMessage = (MessageDef) ((CustomType) field.getType()).getDefinition();
 							
-							line(adderName(field) + "(" + qImplName(targetMessage) + "." + readXmlContent(targetMessage) + "(in));");
+							String reader = !targetMessage.isAbstract() && Util.mayHaveSubtypes(targetMessage)
+								? readXmlElement(targetMessage) : readXmlContent(targetMessage);
+							line(adderName(field) + "(" + qImplName(targetMessage) + "." + reader + "(in));");
 						}
 						line("}");
 					}
 					line("}");
 				}
+			}
+
+			/**
+			 * Default case for an element name that is no known type.
+			 */
+			private void readOtherXmlType() {
+				line("default: {");
+				{
+					if (isOpenWorld(options)) {
+						readRegisteredXmlType("result", "");
+					}
+					line("internalSkipUntilMatchingEndElement(in);");
+					line("return null;");
+				}
+				line("}");
+			}
+
+			/**
+			 * Reads the element under the cursor, if its name is registered for a subtype.
+			 */
+			private void readRegisteredXmlType(String var, String cleanup) {
+				// Types of other files are only known through the registry of the hierarchy root.
+				String root = qTypeName(Util.hierarchyRoot(def));
+				line("de.haumacher.msgbuf.data.Factory<? extends " + root + "> factory = " + root + "." + XML_REGISTRY + ".get(in.getLocalName());");
+				line(root + " instance = factory == null ? null : factory.create();");
+				line("if (instance instanceof " + implName(def) + ") {");
+				{
+					line(implName(def) + " " + var + " = (" + implName(def) + ") instance;");
+					line(var + ".readContentXml(in);");
+					if (!cleanup.isEmpty()) {
+						line(cleanup);
+					}
+					line("return " + var + ";");
+				}
+				line("}");
+			}
+
+			/**
+			 * Generates the reader for a list element of a concrete type with subtypes. The name of the
+			 * element is the type of the value.
+			 */
+			private void generateReadXmlElement() {
+				nl();
+				line("/** Reads a {@link " + qTypeName(def) + "} or a value of a subtype from the currently open element, whose name is the type of the value. */");
+				line("public static " + implName(def) + " " + readXmlElement(def) + "(javax.xml.stream.XMLStreamReader in) throws javax.xml.stream.XMLStreamException {");
+				{
+					line("switch (in.getLocalName()) {");
+					{
+						for (MessageDef specialization : concreteSpecializations(def)) {
+							line("case " + xmlTypeNameRef(specialization) + ": {");
+							{
+								line("return " + qImplName(specialization) + "." + readXmlContent(specialization) + "(in);");
+							}
+							line("}");
+							nl();
+						}
+						readOtherXmlType();
+					}
+					line("}");
+				}
+				line("}");
+			}
+
+			/**
+			 * Generates the reader for a single field of a concrete type with subtypes.
+			 *
+			 * <p>
+			 * The element of the field contains the properties of a value of exactly this type, or a
+			 * single element with the name of a subtype. The first inner element decides, unless there are
+			 * attributes, which are always properties of a value of exactly this type. An unknown element is
+			 * a value of an unknown type, if it is the only one, and an unknown property otherwise.
+			 * </p>
+			 */
+			private void generateReadXmlField() {
+				nl();
+				line("/** Reads the value of a field of type {@link " + qTypeName(def) + "} from the currently open element, which contains either the properties of the value, or an element with the name of a subtype. */");
+				line("public static " + implName(def) + " " + readXmlField(def) + "(javax.xml.stream.XMLStreamReader in) throws javax.xml.stream.XMLStreamException {");
+				{
+					line(implName(def) + " result = new " + implName(def) + "();");
+					line("int attributes = in.getAttributeCount();");
+					line("for (int n = 0; n < attributes; n++) {");
+					{
+						line("result.readFieldXmlAttribute(in.getAttributeLocalName(n), in.getAttributeValue(n));");
+					}
+					line("}");
+					line("if (in.nextTag() == javax.xml.stream.XMLStreamConstants.END_ELEMENT) {");
+					{
+						line("return result;");
+					}
+					line("}");
+					nl();
+
+					Set<String> names = new HashSet<>();
+					line("if (attributes == 0) {");
+					line("switch (in.getLocalName()) {");
+					{
+						// A field with the name of a subtype is only accepted, if there is no single field of this type.
+						List<String> fieldNames = new ArrayList<>(xmlFieldNames(def).keySet());
+						names.addAll(fieldNames);
+						for (MessageDef specialization : concreteSpecializations(def)) {
+							if (specialization == def || !names.add(xmlTypeName(specialization))) {
+								continue;
+							}
+							line("case " + xmlTypeNameRef(specialization) + ": {");
+							{
+								line(implName(def) + " value = " + qImplName(specialization) + "." + readXmlContent(specialization) + "(in);");
+								line("internalSkipUntilMatchingEndElement(in);");
+								line("return value;");
+							}
+							line("}");
+							nl();
+						}
+
+						for (String name : embeddedNames(def)) {
+							if (names.add(name)) {
+								fieldNames.add(name);
+							}
+						}
+						for (String name : fieldNames) {
+							line("case " + CodeUtil.stringLiteral(name) + ":");
+						}
+						if (!fieldNames.isEmpty()) {
+							line("// A property of a value of exactly this type.");
+							line("break;");
+							nl();
+						}
+
+						line("default: {");
+						{
+							if (isOpenWorld(options)) {
+								readRegisteredXmlType("value", "internalSkipUntilMatchingEndElement(in);");
+							}
+							line("internalSkipUntilMatchingEndElement(in);");
+							line("if (in.nextTag() == javax.xml.stream.XMLStreamConstants.END_ELEMENT) {");
+							{
+								line("// The only element, a value of an unknown type.");
+								line("return null;");
+							}
+							line("}");
+							line("// An unknown property of a value of exactly this type.");
+							line("break;");
+						}
+						line("}");
+					}
+					line("}");
+					line("}");
+					nl();
+
+					line("do {");
+					{
+						line("result.readFieldXmlElement(in, in.getLocalName());");
+					}
+					line("} while (in.nextTag() == javax.xml.stream.XMLStreamConstants.START_ELEMENT);");
+					line("return result;");
+				}
+				line("}");
 			}
 
 			/**
@@ -762,19 +925,108 @@ public class XmlStreamingPlugin implements GeneratorPlugin {
 		return AbstractMessageGenerator.isTrue(options.get("OpenWorld"), false);
 	}
 
-	private static MessageDef openWorldRoot(MessageDef def) {
-		MessageDef result = def;
-		while (result.getExtendedDef() != null) {
-			result = result.getExtendedDef();
+	/**
+	 * The fields of the given message and its generalizations that are read from XML elements, by
+	 * the name of the element.
+	 */
+	private static Map<String, Field> xmlFieldNames(MessageDef def) {
+		Map<String, Field> result = new LinkedHashMap<>();
+		for (MessageDef current = def; current != null; current = current.getExtendedDef()) {
+			boolean noXmlNames = noXmlNames(Util.definingFile(current).getOptions());
+			for (Field field : current.getFields()) {
+				// Maps are not supported in XML.
+				if (xmlSerialized(field) && field.getType().kind() != Type.TypeKind.MAP_TYPE) {
+					result.putIfAbsent(xmlFieldName(field, noXmlNames), field);
+				}
+			}
 		}
 		return result;
 	}
 
-	private boolean noXml(Map<String, Option> options) {
+	/**
+	 * The names of the elements that are accepted for the <code>@Embedded</code> fields of the given
+	 * message and its generalizations.
+	 */
+	private static List<String> embeddedNames(MessageDef def) {
+		List<String> result = new ArrayList<>();
+		for (MessageDef current = def; current != null; current = current.getExtendedDef()) {
+			for (Field field : current.getFields()) {
+				Type type = field.getType();
+				if (!xmlSerialized(field) || field.getOptions().get("Embedded") == null || !(type instanceof CustomType)
+						|| !(((CustomType) type).getDefinition() instanceof MessageDef)) {
+					continue;
+				}
+				MessageDef target = (MessageDef) ((CustomType) type).getDefinition();
+				List<MessageDef> targets = Util.concreteTransitiveSpecializations(target);
+				if (!target.isAbstract()) {
+					targets.add(target);
+				}
+				for (MessageDef element : targets) {
+					result.add(xmlTypeName(element, noXmlNames(Util.definingFile(element).getOptions())));
+				}
+			}
+		}
+		return result;
+	}
+
+	/**
+	 * Rejects single fields of a concrete type <code>T</code> with a subtype whose element cannot be
+	 * distinguished from a field of <code>T</code>.
+	 *
+	 * <p>
+	 * The element of a single field contains either the fields of a value of exactly the type
+	 * <code>T</code>, or an element with the name of a subtype.
+	 * </p>
+	 */
+	@Override
+	public void validate(DefinitionFile file, Function<DefinitionFile, String> source, List<String> errors) {
+		if (noXml(file.getOptions())) {
+			return;
+		}
+		Set<String> reported = new HashSet<>();
+		for (Definition def : file.getDefinitions()) {
+			validate(file, def, source, reported, errors);
+		}
+	}
+
+	private void validate(DefinitionFile file, Definition def, Function<DefinitionFile, String> source, Set<String> reported, List<String> errors) {
+		if (!(def instanceof MessageDef)) {
+			return;
+		}
+		MessageDef message = (MessageDef) def;
+		for (Field field : message.getFields()) {
+			if (!xmlSerialized(field) || field.isRepeated() || !(field.getType() instanceof CustomType)) {
+				continue;
+			}
+			Definition target = ((CustomType) field.getType()).getDefinition();
+			if (!(target instanceof MessageDef) || ((MessageDef) target).isAbstract()) {
+				continue;
+			}
+			MessageDef type = (MessageDef) target;
+			Map<String, Field> fields = xmlFieldNames(type);
+			for (MessageDef subtype : Util.concreteTransitiveSpecializations(type)) {
+				String name = xmlTypeName(subtype, noXmlNames(Util.definingFile(subtype).getOptions()));
+				Field clash = fields.get(name);
+				if (clash == null || !reported.add(Util.protoName(type) + " " + Util.protoName(subtype))) {
+					continue;
+				}
+				errors.add(source.apply(file) + ": Field '" + Util.protoName(message) + "." + field.getName() + "' of type '"
+					+ Util.protoName(type) + "' cannot be read in XML format: Element '" + name
+					+ "' is the field '" + clash.getName() + "' of '" + Util.protoName(type) + "', and a value of its subtype '"
+					+ Util.protoName(subtype) + "' of '" + source.apply(Util.definingFile(subtype))
+					+ "'. Give the field or the subtype a distinct name with @XmlName, or add 'option NoXml;'.");
+			}
+		}
+		for (Definition inner : message.getDefinitions()) {
+			validate(file, inner, source, reported, errors);
+		}
+	}
+
+	private static boolean noXml(Map<String, Option> options) {
 		return options.get("NoXml") != null;
 	}
 
-	private boolean noXmlNames(Map<String, Option> options) {
+	private static boolean noXmlNames(Map<String, Option> options) {
 		return options.get("NoXmlNames") != null;
 	}
 	
@@ -799,6 +1051,10 @@ public class XmlStreamingPlugin implements GeneratorPlugin {
 	}
 
 	String xmlFieldName(Field def) {
+		return xmlFieldName(def, _noXmlNames);
+	}
+
+	private static String xmlFieldName(Field def, boolean noXmlNames) {
 		Optional<Option> xmlName = Util.getOption(def, "XmlName");
 		if (xmlName.isPresent()) {
 			return ((StringOption) xmlName.get()).getValue();
@@ -807,11 +1063,7 @@ public class XmlStreamingPlugin implements GeneratorPlugin {
 		if (fieldName.isPresent()) {
 			return ((StringOption) fieldName.get()).getValue();
 		}
-		return xmlName(def.getName());
-	}
-
-	private String xmlName(String name) {
-		return _noXmlNames ? name : CodeUtil.xmlName(name);
+		return noXmlNames ? def.getName() : CodeUtil.xmlName(def.getName());
 	}
 
 	String fromString(Field field, String value) {
@@ -1012,6 +1264,14 @@ public class XmlStreamingPlugin implements GeneratorPlugin {
 
 	String readListFieldMethod(Field field) {
 		return "internalRead" + CodeUtil.firstUpperCase(field.getName()) + "ListXml";
+	}
+
+	String readXmlElement(MessageDef def) {
+		return "read" + CodeUtil.firstUpperCase(def.getName()) + "_XmlElement";
+	}
+
+	String readXmlField(MessageDef def) {
+		return "read" + CodeUtil.firstUpperCase(def.getName()) + "_XmlField";
 	}
 
 	String readXmlContent(MessageDef def) {

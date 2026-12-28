@@ -40,7 +40,7 @@ public class TypeIdSynthesizer implements Definition.Visitor<Void, Void> {
 			def.visit(this, null);
 		}
 		
-		if (self.isAbstract() && self.getExtendedDef() == null) {
+		if (self.getExtendedDef() == null && (self.isAbstract() || !self.getSpecializations().isEmpty())) {
 			// Root of a polymorphic hierarchy.
 			assignTypeIds(self);			
 		}

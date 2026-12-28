@@ -129,6 +129,11 @@ public class Node_Impl extends de.haumacher.msgbuf.data.AbstractDataObject imple
 		}
 
 		@Override
+		public int typeId() {
+			return SPECIAL__TYPE_ID;
+		}
+
+		@Override
 		protected void writeFields(de.haumacher.msgbuf.binary.DataWriter out) throws java.io.IOException {
 			super.writeFields(out);
 			out.name(WEIGHT__ID);
@@ -140,6 +145,13 @@ public class Node_Impl extends de.haumacher.msgbuf.data.AbstractDataObject imple
 			test.nested.recursive.impl.Node_Impl.Special_Impl result = new Special_Impl();
 			result.readContent(in);
 			return result;
+		}
+
+		/** Helper for writing a value of a field of type {@link test.nested.recursive.Node.Special}, with type ID only for a value of a subtype. */
+		public static void writeSpecial_Content(de.haumacher.msgbuf.binary.DataWriter out, test.nested.recursive.Node.Special value) throws java.io.IOException {
+			out.beginObject();
+			((Special_Impl) value).writeFields(out);
+			out.endObject();
 		}
 
 		@Override
@@ -378,7 +390,14 @@ public class Node_Impl extends de.haumacher.msgbuf.data.AbstractDataObject imple
 		out.name(CHILDREN__PROP);
 		out.beginArray();
 		for (test.nested.recursive.Node x : getChildren()) {
-			x.writeTo(out);
+			if (test.nested.recursive.Node.NODE__TYPE.equals(x.jsonType())) {
+				x.writeTo(out);
+			} else {
+				out.beginArray();
+				out.value(x.jsonType());
+				x.writeContent(out);
+				out.endArray();
+			}
 		}
 		out.endArray();
 	}
@@ -402,8 +421,19 @@ public class Node_Impl extends de.haumacher.msgbuf.data.AbstractDataObject imple
 	}
 
 	@Override
+	public int typeId() {
+		return NODE__TYPE_ID;
+	}
+
+	@Override
 	public final void writeTo(de.haumacher.msgbuf.binary.DataWriter out) throws java.io.IOException {
 		out.beginObject();
+		int typeId = typeId();
+		if (typeId != NODE__TYPE_ID) {
+			// A subtype.
+			out.name(0);
+			out.value(typeId);
+		}
 		writeFields(out);
 		out.endObject();
 	}
@@ -432,6 +462,16 @@ public class Node_Impl extends de.haumacher.msgbuf.data.AbstractDataObject imple
 	/** Helper for creating an object of type {@link test.nested.recursive.Node} from a polymorphic composition. */
 	public static test.nested.recursive.Node readNode_Content(de.haumacher.msgbuf.binary.DataReader in) throws java.io.IOException {
 		test.nested.recursive.impl.Node_Impl result = new Node_Impl();
+		result.readContent(in);
+		return result;
+	}
+
+	/** Helper for creating an object of type {@link test.nested.recursive.Node}, if the name of its first field has already been read (negative, if there is no field). */
+	public static test.nested.recursive.Node readNode_Content(de.haumacher.msgbuf.binary.DataReader in, int field) throws java.io.IOException {
+		test.nested.recursive.impl.Node_Impl result = new Node_Impl();
+		if (field >= 0) {
+			result.readField(in, field);
+		}
 		result.readContent(in);
 		return result;
 	}
@@ -508,6 +548,66 @@ public class Node_Impl extends de.haumacher.msgbuf.data.AbstractDataObject imple
 		return result;
 	}
 
+	/** Reads a {@link test.nested.recursive.Node} or a value of a subtype from the currently open element, whose name is the type of the value. */
+	public static Node_Impl readNode_XmlElement(javax.xml.stream.XMLStreamReader in) throws javax.xml.stream.XMLStreamException {
+		switch (in.getLocalName()) {
+			case Node_Impl.NODE__XML_ELEMENT: {
+				return test.nested.recursive.impl.Node_Impl.readNode_XmlContent(in);
+			}
+
+			case test.nested.recursive.impl.Node_Impl.Special_Impl.SPECIAL__XML_ELEMENT: {
+				return test.nested.recursive.impl.Node_Impl.Special_Impl.readSpecial_XmlContent(in);
+			}
+
+			default: {
+				internalSkipUntilMatchingEndElement(in);
+				return null;
+			}
+		}
+	}
+
+	/** Reads the value of a field of type {@link test.nested.recursive.Node} from the currently open element, which contains either the properties of the value, or an element with the name of a subtype. */
+	public static Node_Impl readNode_XmlField(javax.xml.stream.XMLStreamReader in) throws javax.xml.stream.XMLStreamException {
+		Node_Impl result = new Node_Impl();
+		int attributes = in.getAttributeCount();
+		for (int n = 0; n < attributes; n++) {
+			result.readFieldXmlAttribute(in.getAttributeLocalName(n), in.getAttributeValue(n));
+		}
+		if (in.nextTag() == javax.xml.stream.XMLStreamConstants.END_ELEMENT) {
+			return result;
+		}
+
+		if (attributes == 0) {
+			switch (in.getLocalName()) {
+				case test.nested.recursive.impl.Node_Impl.Special_Impl.SPECIAL__XML_ELEMENT: {
+					Node_Impl value = test.nested.recursive.impl.Node_Impl.Special_Impl.readSpecial_XmlContent(in);
+					internalSkipUntilMatchingEndElement(in);
+					return value;
+				}
+
+				case "name":
+				case "children":
+				// A property of a value of exactly this type.
+				break;
+
+				default: {
+					internalSkipUntilMatchingEndElement(in);
+					if (in.nextTag() == javax.xml.stream.XMLStreamConstants.END_ELEMENT) {
+						// The only element, a value of an unknown type.
+						return null;
+					}
+					// An unknown property of a value of exactly this type.
+					break;
+				}
+			}
+		}
+
+		do {
+			result.readFieldXmlElement(in, in.getLocalName());
+		} while (in.nextTag() == javax.xml.stream.XMLStreamConstants.START_ELEMENT);
+		return result;
+	}
+
 	/** Reads properties from the content (attributes and inner tags) of the currently open element in the given {@link javax.xml.stream.XMLStreamReader}. */
 	protected final void readContentXml(javax.xml.stream.XMLStreamReader in) throws javax.xml.stream.XMLStreamException {
 		for (int n = 0, cnt = in.getAttributeCount(); n < cnt; n++) {
@@ -580,7 +680,7 @@ public class Node_Impl extends de.haumacher.msgbuf.data.AbstractDataObject imple
 				break;
 			}
 
-			addChildren(test.nested.recursive.impl.Node_Impl.readNode_XmlContent(in));
+			addChildren(test.nested.recursive.impl.Node_Impl.readNode_XmlElement(in));
 		}
 	}
 

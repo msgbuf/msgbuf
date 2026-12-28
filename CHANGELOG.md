@@ -2,7 +2,29 @@
 
 ## 1.4.0
 
+### New Features
+- **Values of subtypes in fields of a concrete type** (#47): A field keeps the type of its value, in all formats and with
+  all options. A field, list or map whose type is a concrete message can have a value of a subtype. Before, such a value
+  was read back as value of the declared type, without the fields of the subtype. An abstract message can extend a
+  concrete one (before, the generated code did not compile with binary format, and could not read its own JSON), also
+  with `option OpenWorld` and `option NoInterfaces`. In TypeScript, a field of a concrete type `R` with a subtype `C1` has
+  the type `RJson | ['C1', C1Json]`, and tag functions and unions for abstract messages are also generated below a concrete
+  root. In Dart, the method `read()` of a message with subtypes returns a nullable type.
+  **Wire format change:** a value of exactly the declared type is written as before. A value of a subtype in a field of
+  a concrete type is written with its type, as for a field of an abstract type: `["C1",{...}]` in JSON, an inner element
+  `<c-1/>` in XML, and the type ID as field `0` in binary format (see README, "Polymorphic JSON serialization"). JSON
+  readers up to 1.3.1 stop with an error at this form. Binary readers read a value of the declared type as before, XML
+  readers read a single field as a value of the declared type without its contents. In binary format, also a whole
+  message below a concrete root contains its type ID, which earlier readers ignore.
+  Documents of earlier versions are read as before. Where they already contain the type of a value (elements of
+  XML lists, binary values below an abstract root), it is no longer ignored.
+  **Newly rejected:** equal type IDs of messages in a hierarchy with a concrete root, and a single field of a concrete type
+  in XML format whose type has a field with the XML name of one of its subtypes. An element of an XML list whose name
+  is no known type is read as `null`, if the type of the list has subtypes.
+
 ### Bug Fixes
+- **Unknown types in binary format** (#47): A value with an unknown type ID in a field of an abstract type is skipped and
+  read as `null`, as in the other formats. Before, reading the message failed.
 - **Lists of texts in XML format** (#49): A `repeated` field of type `string` or `json` (or of an enum with a comma in
   the `@Name` of a constant) keeps its values in XML format, whatever they contain. Before, values with a comma were
   split, blanks next to a separator, trailing empty strings and line breaks were lost, a list of one empty string was

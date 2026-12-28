@@ -58,10 +58,12 @@ import de.haumacher.msgbuf.generator.util.CodeUtil;
  * field default for a missing one.</li>
  * <li>A message that inherits from another message <code>extends</code> the interface of its
  * generalization.</li>
- * <li>An abstract message in a hierarchy with an abstract root is serialized polymorphically as
+ * <li>A value of an abstract message is serialized polymorphically as
  * <code>[typeId, {...}]</code>. For such message, an additional union type
  * <code>Any&lt;Name&gt;Json</code> of type-tagged tuples of all known concrete specializations is
  * generated and used for fields referencing the abstract message.</li>
+ * <li>A field referencing a concrete message with specializations has either the type of this message,
+ * or the type-tagged tuple of one of its specializations.</li>
  * <li>An enum becomes a union of string literal types with the protocol names of its constants.</li>
  * <li>Nested definitions are placed in a namespace named after the outer message and keep their
  * names, e.g. <code>GroupJson.Info</code>.</li>
@@ -418,14 +420,10 @@ public class TypeScriptGenerator extends AbstractTypeScriptGenerator {
 
 	/**
 	 * Whether a value of the given message is written with a type tag, when referenced through one of
-	 * its abstract generalizations.
-	 *
-	 * <p>
-	 * This is the case for a concrete message whose hierarchy root is abstract.
-	 * </p>
+	 * its generalizations.
 	 */
 	private static boolean isTagged(MessageDef def) {
-		return !def.isAbstract() && def.getExtendedDef() != null && root(def).isAbstract();
+		return !def.isAbstract() && def.getExtendedDef() != null;
 	}
 
 	/**
@@ -503,7 +501,7 @@ public class TypeScriptGenerator extends AbstractTypeScriptGenerator {
 	 * known to the generated module (<code>option OpenWorld</code> of the hierarchy root).
 	 */
 	private static boolean isOpen(MessageDef def) {
-		return Util.getFlag(Util.definingFile(root(def)), "OpenWorld");
+		return Util.getFlag(Util.definingFile(Util.hierarchyRoot(def)), "OpenWorld");
 	}
 
 	/**
@@ -849,29 +847,16 @@ public class TypeScriptGenerator extends AbstractTypeScriptGenerator {
 	}
 
 	/**
-	 * Whether values of the given definition are serialized with a type tag
+	 * Whether values of the given definition are always serialized with a type tag
 	 * (<code>[typeId, {...}]</code>).
 	 *
 	 * <p>
-	 * This is the case for an abstract message whose hierarchy root is abstract. A concrete message
-	 * with a generalization is written without type information when referenced by its own type, and
-	 * a message in a hierarchy with a concrete root is always written without type information.
+	 * This is the case for an abstract message. In a field of a concrete type, only a value of a
+	 * specialization has a type tag, see {@link #optionallyTaggedType(MessageDef, MessageDef)}.
 	 * </p>
 	 */
 	private static boolean hasPolymorphicType(Definition def) {
-		if (!(def instanceof MessageDef)) {
-			return false;
-		}
-		MessageDef message = (MessageDef) def;
-		return message.isAbstract() && root(message).isAbstract();
-	}
-
-	private static MessageDef root(MessageDef def) {
-		MessageDef result = def;
-		while (result.getExtendedDef() != null) {
-			result = result.getExtendedDef();
-		}
-		return result;
+		return def instanceof MessageDef && ((MessageDef) def).isAbstract();
 	}
 
 	private static String polymorphicName(Definition def) {
@@ -891,15 +876,31 @@ public class TypeScriptGenerator extends AbstractTypeScriptGenerator {
 	}
 
 	private String polymorphicType(MessageDef def) {
+		List<String> alternatives = taggedAlternatives(def, isOpen(def), def);
+		return alternatives.isEmpty() ? "never" : String.join(" | ", alternatives);
+	}
+
+	/**
+	 * The type of a field referencing the given concrete message, either the message itself without
+	 * type tag, or a type-tagged tuple of one of its specializations.
+	 */
+	private String optionallyTaggedType(MessageDef def, MessageDef context) {
+		List<String> alternatives = new ArrayList<>();
+		alternatives.add(ref(def, context));
+		alternatives.addAll(taggedAlternatives(def, Util.getFlag(Util.definingFile(def), "OpenWorld"), context));
+		return String.join(" | ", alternatives);
+	}
+
+	private List<String> taggedAlternatives(MessageDef def, boolean open, MessageDef context) {
 		List<String> alternatives = new ArrayList<>();
 		for (MessageDef specialization : Util.concreteTransitiveSpecializations(def)) {
-			alternatives.add("[" + stringLiteral(MsgBufJsonProtocol.typeId(specialization)) + ", " + ref(specialization, def) + "]");
+			alternatives.add("[" + stringLiteral(MsgBufJsonProtocol.typeId(specialization)) + ", " + ref(specialization, context) + "]");
 		}
-		if (Util.getFlag(Util.definingFile(root(def)), "OpenWorld")) {
+		if (open) {
 			// Extension types from other modules.
-			alternatives.add("[string, " + ref(def, def) + "]");
+			alternatives.add("[string, " + ref(def, context) + "]");
 		}
-		return alternatives.isEmpty() ? "never" : String.join(" | ", alternatives);
+		return alternatives;
 	}
 
 	/**
@@ -947,6 +948,9 @@ public class TypeScriptGenerator extends AbstractTypeScriptGenerator {
 			}
 			if (hasPolymorphicType(definition)) {
 				return polymorphicRef((MessageDef) definition, context);
+			}
+			if (definition instanceof MessageDef) {
+				return optionallyTaggedType((MessageDef) definition, context);
 			}
 			return ref(definition, context);
 		}

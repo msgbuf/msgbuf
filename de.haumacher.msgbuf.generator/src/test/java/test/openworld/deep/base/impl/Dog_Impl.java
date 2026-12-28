@@ -144,6 +144,71 @@ public class Dog_Impl extends test.openworld.deep.base.impl.Animal_Impl implemen
 		return result;
 	}
 
+	/** Reads a {@link test.openworld.deep.base.Dog} or a value of a subtype from the currently open element, whose name is the type of the value. */
+	public static Dog_Impl readDog_XmlElement(javax.xml.stream.XMLStreamReader in) throws javax.xml.stream.XMLStreamException {
+		switch (in.getLocalName()) {
+			case Dog_Impl.DOG__XML_ELEMENT: {
+				return test.openworld.deep.base.impl.Dog_Impl.readDog_XmlContent(in);
+			}
+
+			default: {
+				de.haumacher.msgbuf.data.Factory<? extends test.openworld.deep.base.Animal> factory = test.openworld.deep.base.Animal.XML_REGISTRY.get(in.getLocalName());
+				test.openworld.deep.base.Animal instance = factory == null ? null : factory.create();
+				if (instance instanceof Dog_Impl) {
+					Dog_Impl result = (Dog_Impl) instance;
+					result.readContentXml(in);
+					return result;
+				}
+				internalSkipUntilMatchingEndElement(in);
+				return null;
+			}
+		}
+	}
+
+	/** Reads the value of a field of type {@link test.openworld.deep.base.Dog} from the currently open element, which contains either the properties of the value, or an element with the name of a subtype. */
+	public static Dog_Impl readDog_XmlField(javax.xml.stream.XMLStreamReader in) throws javax.xml.stream.XMLStreamException {
+		Dog_Impl result = new Dog_Impl();
+		int attributes = in.getAttributeCount();
+		for (int n = 0; n < attributes; n++) {
+			result.readFieldXmlAttribute(in.getAttributeLocalName(n), in.getAttributeValue(n));
+		}
+		if (in.nextTag() == javax.xml.stream.XMLStreamConstants.END_ELEMENT) {
+			return result;
+		}
+
+		if (attributes == 0) {
+			switch (in.getLocalName()) {
+				case "good":
+				case "name":
+				// A property of a value of exactly this type.
+				break;
+
+				default: {
+					de.haumacher.msgbuf.data.Factory<? extends test.openworld.deep.base.Animal> factory = test.openworld.deep.base.Animal.XML_REGISTRY.get(in.getLocalName());
+					test.openworld.deep.base.Animal instance = factory == null ? null : factory.create();
+					if (instance instanceof Dog_Impl) {
+						Dog_Impl value = (Dog_Impl) instance;
+						value.readContentXml(in);
+						internalSkipUntilMatchingEndElement(in);
+						return value;
+					}
+					internalSkipUntilMatchingEndElement(in);
+					if (in.nextTag() == javax.xml.stream.XMLStreamConstants.END_ELEMENT) {
+						// The only element, a value of an unknown type.
+						return null;
+					}
+					// An unknown property of a value of exactly this type.
+					break;
+				}
+			}
+		}
+
+		do {
+			result.readFieldXmlElement(in, in.getLocalName());
+		} while (in.nextTag() == javax.xml.stream.XMLStreamConstants.START_ELEMENT);
+		return result;
+	}
+
 	@Override
 	protected void readFieldXmlAttribute(String name, String value) {
 		switch (name) {

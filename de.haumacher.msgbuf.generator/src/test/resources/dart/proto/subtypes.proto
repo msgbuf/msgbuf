@@ -1,0 +1,44 @@
+syntax = "msgbuf";
+
+/** Fields with values of subtypes (issue #47). */
+package test.dart;
+
+option DartLib = "subtypes.dart";
+
+/** Concrete root of a hierarchy. */
+message R {
+	string a;
+}
+
+/** Abstract message below a concrete root. */
+abstract message A extends R {
+	string b;
+}
+
+message C1 extends A {
+	int32 c;
+}
+
+/** Abstract root of a hierarchy. */
+abstract message S {
+	string s;
+}
+
+/** Concrete message with a subtype below an abstract root. */
+message K extends S {
+	string k;
+}
+
+message L extends K {
+	string l;
+}
+
+message Holder {
+	@Nullable R r;
+	@Nullable A a;
+	@Nullable C1 c1;
+	@Nullable S s;
+	@Nullable K k;
+	repeated R rs;
+	repeated K ks;
+}

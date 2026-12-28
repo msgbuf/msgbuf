@@ -88,7 +88,7 @@ public interface Request extends de.haumacher.msgbuf.data.DataObject, de.haumach
 			case test.example.data.LoginRequest.LOGIN_REQUEST__TYPE_ID: result = test.example.data.impl.LoginRequest_Impl.readLoginRequest_Content(in); break;
 			case test.example.data.QueryRequest.QUERY_REQUEST__TYPE_ID: result = test.example.data.impl.QueryRequest_Impl.readQueryRequest_Content(in); break;
 			case test.example.data.LogoutRequest.LOGOUT_REQUEST__TYPE_ID: result = test.example.data.impl.LogoutRequest_Impl.readLogoutRequest_Content(in); break;
-			default: result = null; while (in.hasNext()) {in.skipValue(); }
+			default: result = null; while (in.hasNext()) { in.nextName(); in.skipValue(); }
 		}
 		in.endObject();
 		return result;

@@ -1,0 +1,28 @@
+syntax = "msgbuf";
+
+package test.subtypes.notypekind.data;
+
+import "subtypes.proto";
+
+option NoTypeKind;
+option NoVisitor;
+option NoXml;
+
+/** Maps with values of all types of both hierarchies (there are no maps in XML format). */
+message Maps {
+	map<string, R> rMap;
+	map<string, A> aMap;
+	map<string, C1> c1Map;
+	map<string, B> bMap;
+	map<string, S> sMap;
+	map<string, K> kMap;
+	map<string, M> mMap;
+
+	map<int32, R> rIndex;
+	map<int32, A> aIndex;
+	map<int32, C1> c1Index;
+	map<int32, B> bIndex;
+	map<int32, S> sIndex;
+	map<int32, K> kIndex;
+	map<int32, M> mIndex;
+}

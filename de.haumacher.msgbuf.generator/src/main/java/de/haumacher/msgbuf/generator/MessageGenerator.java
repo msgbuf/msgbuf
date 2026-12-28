@@ -263,7 +263,7 @@ public class MessageGenerator extends AbstractMessageGenerator implements Defini
 			if (_typeKind) {
 				generateTypeCodeEnum();
 			}
-			if (isOpenWorld() && _interface && _def.isAbstract() && _def.getExtendedDef() == null) {
+			if (isOpenWorld() && _interface && isBaseClass()) {
 				generateOpenWorldRegistry();
 			}
 			if (_visitor) {
@@ -280,7 +280,7 @@ public class MessageGenerator extends AbstractMessageGenerator implements Defini
 		generateConstants();
 		
 		if (!_interface) {
-			if (isOpenWorld() && _def.isAbstract() && _def.getExtendedDef() == null) {
+			if (isOpenWorld() && isBaseClass()) {
 				nl();
 				line("static {");
 				{
@@ -335,7 +335,7 @@ public class MessageGenerator extends AbstractMessageGenerator implements Defini
 	}
 
 	private void generateTypeCodeEnum() {
-		if (!_def.getSpecializations().isEmpty() && _def == getRoot(_def)) {
+		if (Util.mayHaveSubtypes(_def) && _def == getRoot(_def)) {
 			nl();
 			line("/** Type codes for the {@link " + qTypeName(_def) + "} hierarchy. */");
 			line("public enum " + TYPE_KIND_NAME + " {");
@@ -515,7 +515,7 @@ public class MessageGenerator extends AbstractMessageGenerator implements Defini
 		}
 		
 		if (_binary && (_interface || _noInterfaces)) {
-			if (!_def.isAbstract() && getRoot(_def).isAbstract()) {
+			if (!_def.isAbstract() && hasTypeIds()) {
 				nl();
 				line("/** Identifier for the {@link " + qTypeName(_def) + "} type in binary format. */");
 				line("static final int " + mkBinaryTypeConstant(_def) + " = " + _def.getId() + ";");
@@ -661,8 +661,7 @@ public class MessageGenerator extends AbstractMessageGenerator implements Defini
 	}
 
 	private void generateKindLookup() {
-		boolean hasSpecializations = !_def.getSpecializations().isEmpty();
-		boolean hasTypeLookup = !isBaseClass() || hasSpecializations;
+		boolean hasTypeLookup = !isBaseClass() || Util.mayHaveSubtypes(_def);
 
 		if (hasTypeLookup) {
 			if (_interface) {
@@ -689,7 +688,11 @@ public class MessageGenerator extends AbstractMessageGenerator implements Defini
 					line("}");
 				} else {
 					nl();
-					line("@Override");
+					if (_noInterfaces && isBaseClass()) {
+						kindLookupComment();
+					} else {
+						line("@Override");
+					}
 					line("public " + TYPE_KIND_NAME + " kind() {");
 					{
 						line("return " + TYPE_KIND_NAME + "." + typeKindConstant(_def) + ";");
@@ -1190,10 +1193,17 @@ public class MessageGenerator extends AbstractMessageGenerator implements Defini
 				}
 			}
 		} else {
-			if (_reflection || _def.hasExtendedDef() || !_def.getSpecializations().isEmpty()) {
-				if (!_interface) {
+			if (_reflection || _def.hasExtendedDef() || Util.mayHaveSubtypes(_def)) {
+				if (_interface) {
+					if (!_reflection && !_def.hasExtendedDef()) {
+						// The type of a value is written in the fields referencing it.
+						nl();
+						jsonTypeDoc();
+						line("String jsonType();");
+					}
+				} else {
 					nl();
-					if (_reflection || _def.hasExtendedDef()) {
+					if (_reflection || _def.hasExtendedDef() || !_noInterfaces) {
 						line("@Override");
 					} else {
 						jsonTypeDoc();
@@ -1370,71 +1380,23 @@ public class MessageGenerator extends AbstractMessageGenerator implements Defini
 					line("}");
 				}
 				
-				if (_def.isAbstract()) {
-					line(thisType() + " result;");
-					line("in.beginArray();");
-					line("String type = in.nextString();");
-					if (_graph) {
-						line("int id = in.nextInt();");
-					}
-					line("switch (type) {");
-					for (MessageDef specialization : concreteSpecializations(_def)) {
-						if (_graph) {
-							line("case " + jsonTypeConstantRef(specialization) + ": result = " + qTypeName(specialization) + ".create(); break;");
-						} else {
-							line("case " + jsonTypeConstantRef(specialization) + ": result = " + qTypeName(specialization) + "." + readerName(specialization) + "(in); break;");
-						}
-					}
-					if (isOpenWorld()) {
-						line("default: {");
-						{
-							// Types of other files are only known through the registry of the hierarchy root,
-							// which is filled by the registrations found on the class path.
-							line("de.haumacher.msgbuf.data.TypeRegistryLoader.ensureLoaded();");
-							String root = getOpenWorldRoot();
-							if (_def.getExtendedDef() == null) {
-								line("de.haumacher.msgbuf.data.Factory<? extends " + thisType() + "> factory = " + root + ".REGISTRY.get(type);");
-								line("if (factory != null) {");
-								{
-									line("result = factory.create();");
-									line("result.readContent(in);");
-								}
-							} else {
-								// The registry of the root may contain types that are no specializations of this type.
-								line("de.haumacher.msgbuf.data.Factory<? extends " + root + "> factory = " + root + ".REGISTRY.get(type);");
-								line(root + " instance = factory == null ? null : factory.create();");
-								line("if (instance instanceof " + thisType() + ") {");
-								{
-									line("result = (" + thisType() + ") instance;");
-									line("result.readContent(in);");
-								}
-							}
-							line("} else {");
-							{
-								line("in.skipValue();");
-								line("result = null;");
-							}
-							line("}");
-						}
-						line("} break;");
-					} else {
-						line("default: in.skipValue(); result = null; break;");
-					}
-					line("}");
-					if (_graph) {
-						line("if (result != null) {");
-						{
-							line("scope.readData(result, id, in);");
-						}
-						line("}");
-					}
-					line("in.endArray();");
+				if (_def.isAbstract() || (_graph && Util.mayHaveSubtypes(_def))) {
+					jsonReadTyped();
 				} else {
 					if (_graph) {
 						line("in.beginArray();");
 						line("String type = in.nextString();");
 						line("assert " + jsonTypeConstant(_def) + ".equals(type);");
 						line("int id = in.nextInt();");
+					} else if (Util.mayHaveSubtypes(_def)) {
+						line("if (in.peek() == de.haumacher.msgbuf.json.JsonToken.BEGIN_ARRAY) {");
+						{
+							line("// A value of a subtype with its type.");
+							jsonReadTyped();
+							line("return result;");
+						}
+						line("}");
+						nl();
 					}
 					line(qImplName(_def) + " result = " + "new " + qImplName(_def) + "();");
 					if (_graph) {
@@ -1579,6 +1541,71 @@ public class MessageGenerator extends AbstractMessageGenerator implements Defini
 				}
 			}
 		}
+	}
+
+	/**
+	 * Generates code reading a value with its type (<code>[type, {...}]</code>) to the variable
+	 * <code>result</code>.
+	 */
+	private void jsonReadTyped() {
+		line(thisType() + " result;");
+		line("in.beginArray();");
+		line("String type = in.nextString();");
+		if (_graph) {
+			line("int id = in.nextInt();");
+		}
+		line("switch (type) {");
+		for (MessageDef specialization : concreteSpecializations(_def)) {
+			if (_graph) {
+				line("case " + jsonTypeConstantRef(specialization) + ": result = " + qTypeName(specialization) + ".create(); break;");
+			} else {
+				line("case " + jsonTypeConstantRef(specialization) + ": result = " + qTypeName(specialization) + "." + readerName(specialization) + "(in); break;");
+			}
+		}
+		if (isOpenWorld()) {
+			line("default: {");
+			{
+				// Types of other files are only known through the registry of the hierarchy root,
+				// which is filled by the registrations found on the class path.
+				line("de.haumacher.msgbuf.data.TypeRegistryLoader.ensureLoaded();");
+				String root = getOpenWorldRoot();
+				if (_def.getExtendedDef() == null) {
+					line("de.haumacher.msgbuf.data.Factory<? extends " + thisType() + "> factory = " + root + ".REGISTRY.get(type);");
+					line("if (factory != null) {");
+					{
+						line("result = factory.create();");
+						line("result.readContent(in);");
+					}
+				} else {
+					// The registry of the root may contain types that are no specializations of this type.
+					line("de.haumacher.msgbuf.data.Factory<? extends " + root + "> factory = " + root + ".REGISTRY.get(type);");
+					line(root + " instance = factory == null ? null : factory.create();");
+					line("if (instance instanceof " + thisType() + ") {");
+					{
+						line("result = (" + thisType() + ") instance;");
+						line("result.readContent(in);");
+					}
+				}
+				line("} else {");
+				{
+					line("in.skipValue();");
+					line("result = null;");
+				}
+				line("}");
+			}
+			line("} break;");
+		} else {
+			line("default: in.skipValue(); result = null; break;");
+		}
+		line("}");
+		if (_graph) {
+			line("if (result != null) {");
+			{
+				line("scope.readData(result, id, in);");
+			}
+			line("}");
+		}
+		line("in.endArray();");
 	}
 
 	private void writeFieldValue(Field field) {
@@ -1757,8 +1784,8 @@ public class MessageGenerator extends AbstractMessageGenerator implements Defini
 			}
 		} else if (type instanceof CustomType) {
 			CustomType customType = (CustomType) type;
-			if (!_graph && isMonomorphicReferenceToTypeInPolymorphicHierarchy(customType)) { 
-				line(x + ".writeContent(" + scopeArg() + "out);");
+			if (!_graph && customType.getDefinition() instanceof MessageDef) {
+				jsonOutMessage((MessageDef) customType.getDefinition(), x);
 			} else if (customType.getDefinition() == null) {
 				System.err.println("ERROR: No definition found for type '" + type + "'.");
 			} else if (customType.getDefinition().kind() == TypeKind.ENUM_DEF) {
@@ -1807,6 +1834,44 @@ public class MessageGenerator extends AbstractMessageGenerator implements Defini
 		}
 	}
 
+	/**
+	 * Writes a value of a field with the given declared type.
+	 *
+	 * <p>
+	 * A value of exactly the declared type is written without type, a value of a subtype as
+	 * <code>[type, {...}]</code>. Only a message with an abstract root writes its type itself.
+	 * </p>
+	 */
+	private void jsonOutMessage(MessageDef type, String x) {
+		boolean writesType = getRoot(type).isAbstract();
+		if (type.isAbstract()) {
+			jsonOutTyped(writesType, x);
+			return;
+		}
+
+		boolean checkType = Util.mayHaveSubtypes(type);
+		if (checkType) {
+			line("if (" + qTypeName(type) + "." + jsonTypeConstant(type) + ".equals(" + x + ".jsonType())) {");
+		}
+		line(x + (type.getExtendedDef() == null ? ".writeTo(out);" : ".writeContent(out);"));
+		if (checkType) {
+			line("} else {");
+			jsonOutTyped(writesType, x);
+			line("}");
+		}
+	}
+
+	private void jsonOutTyped(boolean writesType, String x) {
+		if (writesType) {
+			line(x + ".writeTo(out);");
+		} else {
+			line("out.beginArray();");
+			line("out.value(" + x + ".jsonType());");
+			line(x + ".writeContent(out);");
+			line("out.endArray();");
+		}
+	}
+
 	private String mkEntryType(MapType mapType) {
 		return "java.util.Map.Entry" + "<" + mkTypeWrapped(mapType.getKeyType()) + "," + mkTypeWrapped(mapType.getValueType()) + ">";
 	}
@@ -1821,13 +1886,14 @@ public class MessageGenerator extends AbstractMessageGenerator implements Defini
 
 	private void binaryTypeId() {
 		if (isBaseClass()) {
-			if (_def.isAbstract() && (_interface || _noInterfaces)) {
+			if (hasTypeIds() && (_interface || (_noInterfaces && _def.isAbstract()))) {
 				nl();
 				typeIdDoc();
 				line("abstract int typeId();");
 			}
-		} else {
-			if (!_def.isAbstract() && getRoot(_def).isAbstract() && !_interface) {
+		}
+		if (!_def.isAbstract()) {
+			if (hasTypeIds() && !_interface) {
 				nl();
 				if (_noInterfaces) {
 					typeIdDoc();
@@ -1857,6 +1923,15 @@ public class MessageGenerator extends AbstractMessageGenerator implements Defini
 				if (_def.isAbstract()) {
 					line("out.name(0);");
 					line("out.value(typeId());");
+				} else if (hasTypeIds()) {
+					line("int typeId = typeId();");
+					line("if (typeId != " + mkBinaryTypeConstant(_def) + ") {");
+					{
+						line("// A subtype.");
+						line("out.name(0);");
+						line("out.value(typeId);");
+					}
+					line("}");
 				}
 				line("writeFields(out);");
 				line("out.endObject();");
@@ -1948,7 +2023,12 @@ public class MessageGenerator extends AbstractMessageGenerator implements Defini
 					line("out.value(" + x + ");");
 			}
 		} else if (type instanceof CustomType) {
-			line(x + ".writeTo(out);");
+			Definition definition = ((CustomType) type).getDefinition();
+			if (definition instanceof MessageDef && isWrittenWithoutTypeId((MessageDef) definition)) {
+				line(qImplName((MessageDef) definition) + "." + writerNameContent((MessageDef) definition) + "(out, " + x + ");");
+			} else {
+				line(x + ".writeTo(out);");
+			}
 		} else if (type instanceof MapType) {
 			MapType mapType = (MapType) type;
 			Type keyType = mapType.getKeyType();
@@ -1973,6 +2053,19 @@ public class MessageGenerator extends AbstractMessageGenerator implements Defini
 		}
 	}
 
+	/**
+	 * Whether a field of the given type stores a value of exactly this type without its type ID,
+	 * even if the value as whole message has one.
+	 *
+	 * <p>
+	 * This is the case for a concrete message below a concrete root. Below an abstract root, the type
+	 * ID is always written. A concrete root itself writes no type ID.
+	 * </p>
+	 */
+	private static boolean isWrittenWithoutTypeId(MessageDef def) {
+		return !def.isAbstract() && def.getExtendedDef() != null && !getRoot(def).isAbstract();
+	}
+
 	private void binaryRead() {
 		if (_interface || _noInterfaces) {
 			nl();
@@ -1985,11 +2078,20 @@ public class MessageGenerator extends AbstractMessageGenerator implements Defini
 					line("assert typeField == 0;");
 					line("int type = in.nextInt();");
 					line(thisType() + " result;");
-					line("switch (type) {");
-					for (MessageDef specialization : concreteSpecializations(_def)) {
-						line("case " + mkBinaryTypeConstantRef(specialization) + ": result = " + qImplName(specialization) + "." + readerNameContent(specialization) + "(in); break;");
+					binaryReadTypedContent();
+				} else if (Util.mayHaveSubtypes(_def)) {
+					line(thisType() + " result;");
+					line("int field = in.hasNext() ? in.nextName() : -1;");
+					line("if (field == 0) {");
+					{
+						line("int type = in.nextInt();");
+						binaryReadTypedContent();
 					}
-					line("default: result = null; while (in.hasNext()) {in.skipValue(); }");
+					line("} else {");
+					{
+						line("// A value of exactly this type.");
+						line("result = " + qImplName(_def) + "." + readerNameContent(_def) + "(in, field);");
+					}
 					line("}");
 				} else {
 					line(thisType() + " result = " + qImplName(_def) + "." + readerNameContent(_def) + "(in);");
@@ -2011,6 +2113,43 @@ public class MessageGenerator extends AbstractMessageGenerator implements Defini
 					line("return result;");
 				}
 				line("}");
+
+				if (Util.mayHaveSubtypes(_def)) {
+					nl();
+					line("/** Helper for creating an object of type {@link " + thisType() + "}, if the name of its first field has already been read (negative, if there is no field). */");
+					line("public static " + thisType() + " " + readerNameContent(_def) + "(de.haumacher.msgbuf.binary.DataReader in, int field) throws java.io.IOException {");
+					{
+						line(qImplName(_def) + " result = new " + implName(_def) + "();");
+						line("if (field >= 0) {");
+						{
+							line("result.readField(in, field);");
+						}
+						line("}");
+						line("result.readContent(in);");
+						line("return result;");
+					}
+					line("}");
+				}
+
+				if (isWrittenWithoutTypeId(_def)) {
+					nl();
+					line("/** Helper for writing a value of a field of type {@link " + thisType() + "}, with type ID only for a value of a subtype. */");
+					line("public static void " + writerNameContent(_def) + "(de.haumacher.msgbuf.binary.DataWriter out, " + thisType() + " value) throws java.io.IOException {");
+					{
+						if (Util.mayHaveSubtypes(_def)) {
+							line("if (value.typeId() != " + mkBinaryTypeConstant(_def) + ") {");
+							{
+								line("value.writeTo(out);");
+								line("return;");
+							}
+							line("}");
+						}
+						line("out.beginObject();");
+						line((_noInterfaces ? "value" : "((" + implName(_def) + ") value)") + ".writeFields(out);");
+						line("out.endObject();");
+					}
+					line("}");
+				}
 			}
 			
 			if (isBaseClass()) {
@@ -2051,6 +2190,19 @@ public class MessageGenerator extends AbstractMessageGenerator implements Defini
 				line("}");
 			}
 		}
+	}
+
+	/**
+	 * Generates code reading the fields of a value with the type ID in the variable
+	 * <code>type</code> to the variable <code>result</code>.
+	 */
+	private void binaryReadTypedContent() {
+		line("switch (type) {");
+		for (MessageDef specialization : concreteSpecializations(_def)) {
+			line("case " + mkBinaryTypeConstantRef(specialization) + ": result = " + qImplName(specialization) + "." + readerNameContent(specialization) + "(in); break;");
+		}
+		line("default: result = null; while (in.hasNext()) { in.nextName(); in.skipValue(); }");
+		line("}");
 	}
 
 	private String thisType() {
@@ -2328,24 +2480,16 @@ public class MessageGenerator extends AbstractMessageGenerator implements Defini
 	}
 
 	private static MessageDef getRoot(MessageDef def) {
-		MessageDef extendedDef = def.getExtendedDef();
-		if (extendedDef == null) {
-			return def;
-		} else {
-			return getRoot(extendedDef);
-		}
+		return Util.hierarchyRoot(def);
 	}
 
-	private boolean isMonomorphicReferenceToTypeInPolymorphicHierarchy(CustomType customType) {
-		Definition definition = customType.getDefinition();
-		if (definition instanceof MessageDef) {
-			MessageDef messageDef = (MessageDef) definition;
-			
-			if (messageDef.getExtendedDef() != null && !messageDef.isAbstract()) {
-				return true;
-			}
-		}
-		return false;
+	/**
+	 * Whether the concrete messages in the hierarchy of the generated message have a binary type
+	 * ID, see {@link TypeIdSynthesizer}.
+	 */
+	private boolean hasTypeIds() {
+		MessageDef root = getRoot(_def);
+		return root.isAbstract() || !root.getSpecializations().isEmpty();
 	}
 
 	private String mkCast(Field field, String var) {
@@ -2407,11 +2551,7 @@ public class MessageGenerator extends AbstractMessageGenerator implements Defini
 	}
 
 	private String getOpenWorldRoot() {
-		MessageDef current = _def;
-		while (current.getExtendedDef() != null) {
-			current = current.getExtendedDef();
-		}
-		return qTypeName(current);
+		return qTypeName(getRoot(_def));
 	}
 
 	private boolean isCrossFileExtension() {

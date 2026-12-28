@@ -328,7 +328,7 @@ message Config {
 ```
 
 ### `option OpenWorld`
-Enables cross-file protocol extension for abstract type hierarchies. With this option, subtypes can be defined in
+Enables cross-file protocol extension for type hierarchies. With this option, subtypes can be defined in
 separate `.proto` files (and separate modules) using `import` and `extends`.
 
 A message can extend a message of another file only if that file declares `option OpenWorld`, so that the readers of
@@ -368,10 +368,10 @@ The base module's `.proto` files should be packaged as resources in its JAR (e.g
 The Maven plugin automatically resolves imports from compile-scope dependency JARs, so no file system paths
 to the base module are needed.
 
-Readers of the hierarchy (of the root and of abstract intermediates) resolve the types of all registered
+Readers of the hierarchy (of the root and of its specializations) resolve the types of all registered
 extension modules in JSON and XML format. The registration class registers the JSON type ID and, if XML is
-generated, the XML element name of each extension type with the root of the hierarchy. A reader of an abstract
-intermediate only accepts registered types that specialize the intermediate. An unknown type (or a registered
+generated, the XML element name of each extension type with the root of the hierarchy. A reader of a
+specialization only accepts registered types that are subtypes of the specialization. An unknown type (or a registered
 type of another subtree) is skipped, and the reader returns `null`. An abstract message of an extension file can
 itself be extended in further files, if the extension file declares `option OpenWorld`, too.
 
@@ -476,7 +476,8 @@ containment and not serialized.
 Marks a reference as cross reference (non-composition). When setting values to fields marked as cross reference, container properties are not updated.
 
 ### `@type_id(4711)`
-Sets a custom type discriminator ID for binary serialization of polymorphic hierarchies.
+Sets a custom type discriminator ID for binary serialization of polymorphic hierarchies (with an abstract or concrete
+root). The IDs of all messages of a hierarchy must be distinct.
 
 ### Default values
 Fields can specify default values inline using `= value` syntax:
@@ -589,7 +590,7 @@ Mapping of protocol definitions:
 | Nested definitions | Declarations in a namespace named after the outer message, keeping their names, e.g. `OuterJson.Inner` |
 | Types from imported `.proto` files | `import type { ... } from '<relative module path>';` |
 | `abstract message A` with `AnyAJson` | Visitor interface `AJsonVisitor<R>`, dispatch function `visitAJson(value, visitor)`, type guard `isAnyAJson(value)` |
-| `message C extends A` (in a hierarchy with abstract root) | Function `tagC(self: CJson): ['TypeIdOfC', CJson]` creating the type-tagged tuple |
+| `message C extends A` | Function `tagC(self: CJson): ['TypeIdOfC', CJson]` creating the type-tagged tuple |
 
 Details:
 
@@ -613,12 +614,13 @@ Details:
   ```
 
   generates `export type DisplayModeJson = | 'icon-only' | 'label-only';`.
-* **Polymorphism**: A value of an abstract message type in a hierarchy with an abstract root is written as a tuple
-  of its type ID and its properties, `["Circle", {"r": 5}]` (see [Polymorphic JSON serialization](#polymorphic-json-serialization)).
+* **Polymorphism**: A value of an abstract message type is written as a tuple of its type ID and its properties,
+  `["Circle", {"r": 5}]` (see [Polymorphic JSON serialization](#polymorphic-json-serialization)).
   For each such abstract message `A`, a union type `AnyAJson` of the tuples of all known concrete specializations is
   generated and used as type of fields referencing `A`. For `option OpenWorld` hierarchies, the union additionally
-  contains `[string, AJson]` for extension types from other modules. References to concrete messages (and all messages
-  in a hierarchy with a concrete root) are written without type information and use the interface directly.
+  contains `[string, AJson]` for extension types from other modules. In a field referencing a concrete message `R`, only
+  a value of a specialization has a type ID: The type of the field is `RJson`, or `RJson | ['C1', C1Json]` if `R` has the
+  specialization `C1` (and `RJson | [string, RJson]` for `option OpenWorld`). `Array.isArray(value)` tells the forms apart.
 * **Helpers for polymorphic values**: For each union `AnyAJson`, a visitor interface with one method per concrete
   type of the union, a dispatch function and a type guard are generated, and a tag function for each concrete type
   of such a hierarchy:
@@ -738,6 +740,41 @@ rectangle.writeTo(new JsonWriter(new WriterAdapter(javaIoWriter)));
 ```
 
 In polymorphic hierarchy of classes as defined above, it is not enough for a class to just write its own properties. Consider a `Group` instance from the example above. Its `shapes` list may contain multiple instances of either circles, rectangles, or even nested groups. Therefore, a class in a polymorphic hierarchy not only serializes its properties, but also its type. Reading back such polymorphic instance instantiates the correct class and fills it with its properties.
+
+The value of a field always keeps its type, also if the type of the field is a concrete message with specializations:
+
+```protobuf
+message R { string a; }
+abstract message A extends R { string b; }
+message C1 extends A { int32 c; }
+
+message Holder {
+    R r;
+    A x;
+}
+```
+
+A value of exactly the type of the field is written without its type, a value of a specialization with its type. For a
+field of an abstract type, this is always the case. The same holds for the elements of lists and the values of maps:
+
+| Value of field `R r` | JSON | XML | Binary |
+|---|---|---|---|
+| an `R` | `{"a":"1"}` | `<r a="1"/>` | the fields of the value |
+| a `C1` | `["C1",{"a":"1","b":"2","c":3}]` | `<r><c-1 a="1" b="2" c="3"/></r>` | the type ID as field `0`, followed by the fields of the value |
+
+The elements of a list in XML format have the names of the types of their values (`<r a="1"/><c-1 a="1" b="2" c="3"/>`).
+A value of a type that is not known to the reader is skipped and read as `null`. In XML format, an element that is
+neither a field of `R` nor a known specialization is taken for such an unknown type, if it is the only content of an
+element without attributes.
+
+The method `writeTo(JsonWriter)` of a message writes its type only in a hierarchy with an abstract root. The result can
+be read with the reader of the abstract root (`Shape.readShape()`). In a hierarchy with a concrete root, a message is
+read with the reader of its own type (`C1.readC1()`). To transmit an arbitrary value of such a hierarchy, use a message
+with a field.
+
+In XML format, a single field of type `R` requires that no field of `R` (or its generalizations) has the XML name of a
+specialization of `R`. The generator rejects such a field, use `@XmlName` to resolve the conflict. The concrete messages of a
+hierarchy must have distinct type IDs in all formats (see `@Name`, `@XmlName` and `@type_id`).
 
 ### Visitor pattern
 

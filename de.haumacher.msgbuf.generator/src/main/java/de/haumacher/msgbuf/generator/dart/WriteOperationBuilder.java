@@ -104,6 +104,12 @@ public class WriteOperationBuilder extends AbstractDartGenerator implements Type
 	public Void visit(MessageDef self, String var) {
 		if (self.isAbstract()) {
 			line(var + ".writeTo(json);");
+		} else if (!self.getSpecializations().isEmpty()) {
+			line("if (" + var + "._jsonType() == " + DartCoding.jsonTypeIdLiteral(self) + ") {");
+			line(var + ".writeContent(json);");
+			line("} else {");
+			line(var + ".writeTo(json);");
+			line("}");
 		} else {
 			line(var + ".writeContent(json);");
 		}

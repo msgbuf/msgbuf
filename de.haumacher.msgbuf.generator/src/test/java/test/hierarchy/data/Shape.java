@@ -130,7 +130,7 @@ public interface Shape extends de.haumacher.msgbuf.data.DataObject, de.haumacher
 			case test.hierarchy.data.Group.GROUP__TYPE_ID: result = test.hierarchy.data.impl.Group_Impl.readGroup_Content(in); break;
 			case test.hierarchy.data.Optional.OPTIONAL__TYPE_ID: result = test.hierarchy.data.impl.Optional_Impl.readOptional_Content(in); break;
 			case test.hierarchy.data.Car.CAR__TYPE_ID: result = test.hierarchy.data.impl.Car_Impl.readCar_Content(in); break;
-			default: result = null; while (in.hasNext()) {in.skipValue(); }
+			default: result = null; while (in.hasNext()) { in.nextName(); in.skipValue(); }
 		}
 		in.endObject();
 		return result;

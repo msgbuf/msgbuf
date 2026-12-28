@@ -1,0 +1,36 @@
+package reject.subtypes.ambiguous;
+
+abstract message Top {
+	/** Has the XML name of a specialization of the subtype declaring no such field. */
+	@XmlName("special-value")
+	string text;
+}
+
+message Value extends Top {
+	string other;
+}
+
+message SpecialValue extends Value { }
+
+message OtherValue extends Value {
+	/** Only relevant for a field of the type OtherValue, which has no subtypes. */
+	OtherValue otherValue;
+}
+
+message Single {
+	Value first;
+
+	/** Reported only once. */
+	Value second;
+}
+
+message Accepted {
+	/** The elements of a list have the names of the types of their values. */
+	repeated Value list;
+
+	/** An abstract type is always written with an inner element. */
+	Top top;
+
+	/** Not serialized. */
+	transient Value temporary;
+}

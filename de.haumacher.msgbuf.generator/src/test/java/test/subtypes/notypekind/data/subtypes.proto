@@ -1,0 +1,87 @@
+syntax = "msgbuf";
+
+/**
+ * Messages with subtypes in fields of the types of their generalizations (issue #47), NoTypeKind, NoVisitor.
+ */
+package test.subtypes.notypekind.data;
+
+option NoTypeKind;
+option NoVisitor;
+
+/** Concrete root of a hierarchy. */
+message R {
+	string a;
+}
+
+/** Abstract message below a concrete root. */
+abstract message A extends R {
+	string b;
+}
+
+message C1 extends A {
+	int32 c;
+}
+
+/** Abstract message below a concrete message. */
+abstract message B extends C1 {
+	/** Referencing the root recursively. */
+	@Nullable
+	R inner;
+}
+
+message D extends B {
+	int32 d;
+}
+
+message C2 extends R {
+	repeated R children;
+}
+
+/** Abstract root of a hierarchy. */
+abstract message S {
+	string s;
+}
+
+/** Concrete message with subtypes below an abstract root. */
+message K extends S {
+	@Nullable
+	string k;
+}
+
+@type_id(7)
+message L extends K {
+	string l;
+}
+
+abstract message M extends K {
+}
+
+message N extends M {
+	int32 n;
+}
+
+/** Fields of all types of both hierarchies. */
+message Holder {
+	@Nullable R r;
+	@Nullable A a;
+	@XmlName("first")
+	@Nullable C1 c1;
+	@Nullable B b;
+	@Nullable D d;
+	@Nullable S s;
+	@Nullable K k;
+	@Nullable L l;
+	@Nullable M m;
+
+	/** A field with the XML name of a subtype of its type. */
+	@XmlName("c-1")
+	@Nullable R renamed;
+
+	repeated R rList;
+	repeated A aList;
+	repeated C1 c1List;
+	repeated B bList;
+	repeated S sList;
+	repeated K kList;
+	repeated M mList;
+}

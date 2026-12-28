@@ -112,16 +112,42 @@ message Macro extends Command {
 abstract message Empty {
 }
 
-/** Concrete root of a hierarchy without type tags: no helpers. */
+/** Concrete root of a hierarchy: a value of exactly this type has no type tag. */
 message Plain {
 	string name;
 }
 
-/** Specialization of a concrete root: no helpers. */
+/** Specialization of a concrete root, tagged in a field of the type of the root. */
 message Fancy extends Plain {
 	string color;
 }
 
-/** An abstract message below a concrete root: no helpers. */
+/** An abstract message below a concrete root. */
 abstract message Abstracted extends Plain {
+}
+
+/** Specialization of the abstract message below a concrete root. */
+message Detailed extends Abstracted {
+	string details;
+}
+
+/** References to concrete messages with and without specializations. */
+message Selection {
+	Plain plain;
+
+	repeated Plain plains;
+
+	/** Has no specialization. */
+	Fancy fancy;
+
+	Abstracted abstracted;
+
+	/** Concrete message with a specialization below an abstract root. */
+	@Nullable
+	Insert insert;
+
+	/** A nested message with the same references. */
+	message Part {
+		repeated Plain plains;
+	}
 }

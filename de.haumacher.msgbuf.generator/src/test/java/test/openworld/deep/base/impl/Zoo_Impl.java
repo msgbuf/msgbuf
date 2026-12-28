@@ -9,6 +9,10 @@ public class Zoo_Impl extends de.haumacher.msgbuf.data.AbstractDataObject implem
 	 */
 	public static class Aviary_Impl extends de.haumacher.msgbuf.data.AbstractDataObject implements test.openworld.deep.base.Zoo.Aviary {
 
+		static {
+			de.haumacher.msgbuf.data.TypeRegistryLoader.ensureLoaded();
+		}
+
 		private test.openworld.deep.base.Bird _boss = null;
 
 		private final java.util.List<test.openworld.deep.base.Bird> _residents = new de.haumacher.msgbuf.util.ReferenceList<test.openworld.deep.base.Bird>() {
@@ -35,6 +39,11 @@ public class Zoo_Impl extends de.haumacher.msgbuf.data.AbstractDataObject implem
 		 */
 		public Aviary_Impl() {
 			super();
+		}
+
+		@Override
+		public TypeKind kind() {
+			return TypeKind.AVIARY;
 		}
 
 		@Override
@@ -247,6 +256,71 @@ public class Zoo_Impl extends de.haumacher.msgbuf.data.AbstractDataObject implem
 			return result;
 		}
 
+		/** Reads a {@link test.openworld.deep.base.Zoo.Aviary} or a value of a subtype from the currently open element, whose name is the type of the value. */
+		public static Aviary_Impl readAviary_XmlElement(javax.xml.stream.XMLStreamReader in) throws javax.xml.stream.XMLStreamException {
+			switch (in.getLocalName()) {
+				case test.openworld.deep.base.impl.Zoo_Impl.Aviary_Impl.AVIARY__XML_ELEMENT: {
+					return test.openworld.deep.base.impl.Zoo_Impl.Aviary_Impl.readAviary_XmlContent(in);
+				}
+
+				default: {
+					de.haumacher.msgbuf.data.Factory<? extends test.openworld.deep.base.Zoo.Aviary> factory = test.openworld.deep.base.Zoo.Aviary.XML_REGISTRY.get(in.getLocalName());
+					test.openworld.deep.base.Zoo.Aviary instance = factory == null ? null : factory.create();
+					if (instance instanceof Aviary_Impl) {
+						Aviary_Impl result = (Aviary_Impl) instance;
+						result.readContentXml(in);
+						return result;
+					}
+					internalSkipUntilMatchingEndElement(in);
+					return null;
+				}
+			}
+		}
+
+		/** Reads the value of a field of type {@link test.openworld.deep.base.Zoo.Aviary} from the currently open element, which contains either the properties of the value, or an element with the name of a subtype. */
+		public static Aviary_Impl readAviary_XmlField(javax.xml.stream.XMLStreamReader in) throws javax.xml.stream.XMLStreamException {
+			Aviary_Impl result = new Aviary_Impl();
+			int attributes = in.getAttributeCount();
+			for (int n = 0; n < attributes; n++) {
+				result.readFieldXmlAttribute(in.getAttributeLocalName(n), in.getAttributeValue(n));
+			}
+			if (in.nextTag() == javax.xml.stream.XMLStreamConstants.END_ELEMENT) {
+				return result;
+			}
+
+			if (attributes == 0) {
+				switch (in.getLocalName()) {
+					case "boss":
+					case "residents":
+					// A property of a value of exactly this type.
+					break;
+
+					default: {
+						de.haumacher.msgbuf.data.Factory<? extends test.openworld.deep.base.Zoo.Aviary> factory = test.openworld.deep.base.Zoo.Aviary.XML_REGISTRY.get(in.getLocalName());
+						test.openworld.deep.base.Zoo.Aviary instance = factory == null ? null : factory.create();
+						if (instance instanceof Aviary_Impl) {
+							Aviary_Impl value = (Aviary_Impl) instance;
+							value.readContentXml(in);
+							internalSkipUntilMatchingEndElement(in);
+							return value;
+						}
+						internalSkipUntilMatchingEndElement(in);
+						if (in.nextTag() == javax.xml.stream.XMLStreamConstants.END_ELEMENT) {
+							// The only element, a value of an unknown type.
+							return null;
+						}
+						// An unknown property of a value of exactly this type.
+						break;
+					}
+				}
+			}
+
+			do {
+				result.readFieldXmlElement(in, in.getLocalName());
+			} while (in.nextTag() == javax.xml.stream.XMLStreamConstants.START_ELEMENT);
+			return result;
+		}
+
 		/** Reads properties from the content (attributes and inner tags) of the currently open element in the given {@link javax.xml.stream.XMLStreamReader}. */
 		protected final void readContentXml(javax.xml.stream.XMLStreamReader in) throws javax.xml.stream.XMLStreamException {
 			for (int n = 0, cnt = in.getAttributeCount(); n < cnt; n++) {
@@ -318,6 +392,10 @@ public class Zoo_Impl extends de.haumacher.msgbuf.data.AbstractDataObject implem
 
 	}
 
+	static {
+		de.haumacher.msgbuf.data.TypeRegistryLoader.ensureLoaded();
+	}
+
 	private test.openworld.deep.base.Animal _star = null;
 
 	private final java.util.List<test.openworld.deep.base.Animal> _animals = new de.haumacher.msgbuf.util.ReferenceList<test.openworld.deep.base.Animal>() {
@@ -365,6 +443,11 @@ public class Zoo_Impl extends de.haumacher.msgbuf.data.AbstractDataObject implem
 	 */
 	public Zoo_Impl() {
 		super();
+	}
+
+	@Override
+	public TypeKind kind() {
+		return TypeKind.ZOO;
 	}
 
 	@Override
@@ -613,7 +696,14 @@ public class Zoo_Impl extends de.haumacher.msgbuf.data.AbstractDataObject implem
 		out.endArray();
 		if (hasAviary()) {
 			out.name(AVIARY__PROP);
-			getAviary().writeTo(out);
+			if (test.openworld.deep.base.Zoo.Aviary.AVIARY__TYPE.equals(getAviary().jsonType())) {
+				getAviary().writeTo(out);
+			} else {
+				out.beginArray();
+				out.value(getAviary().jsonType());
+				getAviary().writeContent(out);
+				out.endArray();
+			}
 		}
 	}
 
@@ -704,7 +794,12 @@ public class Zoo_Impl extends de.haumacher.msgbuf.data.AbstractDataObject implem
 		out.writeEndElement();
 		if (hasAviary()) {
 			out.writeStartElement(AVIARY__XML_ATTR);
-			getAviary().writeContent(out);
+			if (test.openworld.deep.base.impl.Zoo_Impl.Aviary_Impl.AVIARY__XML_ELEMENT.equals(getAviary().getXmlTagName())) {
+				getAviary().writeContent(out);
+			} else {
+				// Create element encoding the subtype.
+				getAviary().writeTo(out);
+			}
 			out.writeEndElement();
 		}
 	}
@@ -713,6 +808,74 @@ public class Zoo_Impl extends de.haumacher.msgbuf.data.AbstractDataObject implem
 	public static Zoo_Impl readZoo_XmlContent(javax.xml.stream.XMLStreamReader in) throws javax.xml.stream.XMLStreamException {
 		Zoo_Impl result = new Zoo_Impl();
 		result.readContentXml(in);
+		return result;
+	}
+
+	/** Reads a {@link test.openworld.deep.base.Zoo} or a value of a subtype from the currently open element, whose name is the type of the value. */
+	public static Zoo_Impl readZoo_XmlElement(javax.xml.stream.XMLStreamReader in) throws javax.xml.stream.XMLStreamException {
+		switch (in.getLocalName()) {
+			case Zoo_Impl.ZOO__XML_ELEMENT: {
+				return test.openworld.deep.base.impl.Zoo_Impl.readZoo_XmlContent(in);
+			}
+
+			default: {
+				de.haumacher.msgbuf.data.Factory<? extends test.openworld.deep.base.Zoo> factory = test.openworld.deep.base.Zoo.XML_REGISTRY.get(in.getLocalName());
+				test.openworld.deep.base.Zoo instance = factory == null ? null : factory.create();
+				if (instance instanceof Zoo_Impl) {
+					Zoo_Impl result = (Zoo_Impl) instance;
+					result.readContentXml(in);
+					return result;
+				}
+				internalSkipUntilMatchingEndElement(in);
+				return null;
+			}
+		}
+	}
+
+	/** Reads the value of a field of type {@link test.openworld.deep.base.Zoo} from the currently open element, which contains either the properties of the value, or an element with the name of a subtype. */
+	public static Zoo_Impl readZoo_XmlField(javax.xml.stream.XMLStreamReader in) throws javax.xml.stream.XMLStreamException {
+		Zoo_Impl result = new Zoo_Impl();
+		int attributes = in.getAttributeCount();
+		for (int n = 0; n < attributes; n++) {
+			result.readFieldXmlAttribute(in.getAttributeLocalName(n), in.getAttributeValue(n));
+		}
+		if (in.nextTag() == javax.xml.stream.XMLStreamConstants.END_ELEMENT) {
+			return result;
+		}
+
+		if (attributes == 0) {
+			switch (in.getLocalName()) {
+				case "star":
+				case "animals":
+				case "favorite":
+				case "birds":
+				case "aviary":
+				// A property of a value of exactly this type.
+				break;
+
+				default: {
+					de.haumacher.msgbuf.data.Factory<? extends test.openworld.deep.base.Zoo> factory = test.openworld.deep.base.Zoo.XML_REGISTRY.get(in.getLocalName());
+					test.openworld.deep.base.Zoo instance = factory == null ? null : factory.create();
+					if (instance instanceof Zoo_Impl) {
+						Zoo_Impl value = (Zoo_Impl) instance;
+						value.readContentXml(in);
+						internalSkipUntilMatchingEndElement(in);
+						return value;
+					}
+					internalSkipUntilMatchingEndElement(in);
+					if (in.nextTag() == javax.xml.stream.XMLStreamConstants.END_ELEMENT) {
+						// The only element, a value of an unknown type.
+						return null;
+					}
+					// An unknown property of a value of exactly this type.
+					break;
+				}
+			}
+		}
+
+		do {
+			result.readFieldXmlElement(in, in.getLocalName());
+		} while (in.nextTag() == javax.xml.stream.XMLStreamConstants.START_ELEMENT);
 		return result;
 	}
 
@@ -769,7 +932,7 @@ public class Zoo_Impl extends de.haumacher.msgbuf.data.AbstractDataObject implem
 				break;
 			}
 			case AVIARY__XML_ATTR: {
-				setAviary(test.openworld.deep.base.impl.Zoo_Impl.Aviary_Impl.readAviary_XmlContent(in));
+				setAviary(test.openworld.deep.base.impl.Zoo_Impl.Aviary_Impl.readAviary_XmlField(in));
 				break;
 			}
 			default: {

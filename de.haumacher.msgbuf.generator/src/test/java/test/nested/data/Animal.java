@@ -74,7 +74,7 @@ public interface Animal extends de.haumacher.msgbuf.data.DataObject, de.haumache
 		switch (type) {
 			case test.nested.data.Zoo.Cat.CAT__TYPE_ID: result = test.nested.data.impl.Zoo_Impl.Cat_Impl.readCat_Content(in); break;
 			case test.nested.data.Zoo.Parrot.PARROT__TYPE_ID: result = test.nested.data.impl.Zoo_Impl.Parrot_Impl.readParrot_Content(in); break;
-			default: result = null; while (in.hasNext()) {in.skipValue(); }
+			default: result = null; while (in.hasNext()) { in.nextName(); in.skipValue(); }
 		}
 		in.endObject();
 		return result;

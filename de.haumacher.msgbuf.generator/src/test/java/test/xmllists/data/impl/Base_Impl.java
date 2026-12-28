@@ -552,8 +552,19 @@ public class Base_Impl extends de.haumacher.msgbuf.data.AbstractDataObject imple
 	}
 
 	@Override
+	public int typeId() {
+		return BASE__TYPE_ID;
+	}
+
+	@Override
 	public final void writeTo(de.haumacher.msgbuf.binary.DataWriter out) throws java.io.IOException {
 		out.beginObject();
+		int typeId = typeId();
+		if (typeId != BASE__TYPE_ID) {
+			// A subtype.
+			out.name(0);
+			out.value(typeId);
+		}
 		writeFields(out);
 		out.endObject();
 	}
@@ -629,6 +640,16 @@ public class Base_Impl extends de.haumacher.msgbuf.data.AbstractDataObject imple
 	/** Helper for creating an object of type {@link test.xmllists.data.Base} from a polymorphic composition. */
 	public static test.xmllists.data.Base readBase_Content(de.haumacher.msgbuf.binary.DataReader in) throws java.io.IOException {
 		test.xmllists.data.impl.Base_Impl result = new Base_Impl();
+		result.readContent(in);
+		return result;
+	}
+
+	/** Helper for creating an object of type {@link test.xmllists.data.Base}, if the name of its first field has already been read (negative, if there is no field). */
+	public static test.xmllists.data.Base readBase_Content(de.haumacher.msgbuf.binary.DataReader in, int field) throws java.io.IOException {
+		test.xmllists.data.impl.Base_Impl result = new Base_Impl();
+		if (field >= 0) {
+			result.readField(in, field);
+		}
 		result.readContent(in);
 		return result;
 	}
@@ -843,6 +864,71 @@ public class Base_Impl extends de.haumacher.msgbuf.data.AbstractDataObject imple
 	public static Base_Impl readBase_XmlContent(javax.xml.stream.XMLStreamReader in) throws javax.xml.stream.XMLStreamException {
 		Base_Impl result = new Base_Impl();
 		result.readContentXml(in);
+		return result;
+	}
+
+	/** Reads a {@link test.xmllists.data.Base} or a value of a subtype from the currently open element, whose name is the type of the value. */
+	public static Base_Impl readBase_XmlElement(javax.xml.stream.XMLStreamReader in) throws javax.xml.stream.XMLStreamException {
+		switch (in.getLocalName()) {
+			case Base_Impl.BASE__XML_ELEMENT: {
+				return test.xmllists.data.impl.Base_Impl.readBase_XmlContent(in);
+			}
+
+			case Derived_Impl.DERIVED__XML_ELEMENT: {
+				return test.xmllists.data.impl.Derived_Impl.readDerived_XmlContent(in);
+			}
+
+			default: {
+				internalSkipUntilMatchingEndElement(in);
+				return null;
+			}
+		}
+	}
+
+	/** Reads the value of a field of type {@link test.xmllists.data.Base} from the currently open element, which contains either the properties of the value, or an element with the name of a subtype. */
+	public static Base_Impl readBase_XmlField(javax.xml.stream.XMLStreamReader in) throws javax.xml.stream.XMLStreamException {
+		Base_Impl result = new Base_Impl();
+		int attributes = in.getAttributeCount();
+		for (int n = 0; n < attributes; n++) {
+			result.readFieldXmlAttribute(in.getAttributeLocalName(n), in.getAttributeValue(n));
+		}
+		if (in.nextTag() == javax.xml.stream.XMLStreamConstants.END_ELEMENT) {
+			return result;
+		}
+
+		if (attributes == 0) {
+			switch (in.getLocalName()) {
+				case Derived_Impl.DERIVED__XML_ELEMENT: {
+					Base_Impl value = test.xmllists.data.impl.Derived_Impl.readDerived_XmlContent(in);
+					internalSkipUntilMatchingEndElement(in);
+					return value;
+				}
+
+				case "names":
+				case "values":
+				case "other":
+				case "optional":
+				case "modes":
+				case "numbers":
+				case "caption":
+				// A property of a value of exactly this type.
+				break;
+
+				default: {
+					internalSkipUntilMatchingEndElement(in);
+					if (in.nextTag() == javax.xml.stream.XMLStreamConstants.END_ELEMENT) {
+						// The only element, a value of an unknown type.
+						return null;
+					}
+					// An unknown property of a value of exactly this type.
+					break;
+				}
+			}
+		}
+
+		do {
+			result.readFieldXmlElement(in, in.getLocalName());
+		} while (in.nextTag() == javax.xml.stream.XMLStreamConstants.START_ELEMENT);
 		return result;
 	}
 

@@ -32,4 +32,10 @@ message Outer {
 	}
 
 	repeated Notice notices;
+
+	/** A concrete type of an open file. */
+	repeated test.ts.events.base.Update updates;
+
+	/** A concrete type of this file, which is not open. */
+	Alert alert;
 }
