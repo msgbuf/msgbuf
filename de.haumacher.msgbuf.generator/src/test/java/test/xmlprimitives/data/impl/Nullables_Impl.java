@@ -1307,7 +1307,10 @@ public class Nullables_Impl extends de.haumacher.msgbuf.data.AbstractDataObject 
 			out.writeAttribute(NL_UINT_32__XML_ATTR, getNlUint32().stream().map(x -> Long.toString(Integer.toUnsignedLong(x))).collect(java.util.stream.Collectors.joining(", ")));
 		}
 		if (hasNlString()) {
-			out.writeAttribute(NL_STRING__XML_ATTR, getNlString().stream().map(x -> x).collect(java.util.stream.Collectors.joining(", ")));
+			java.util.List<String> texts = getNlString().stream().map(x -> String.valueOf(x)).collect(java.util.stream.Collectors.toList());
+			if (internalIsXmlTextListAttribute(texts)) {
+				out.writeAttribute(NL_STRING__XML_ATTR, String.join(", ", texts));
+			}
 		}
 		if (hasNlBytes()) {
 			out.writeAttribute(NL_BYTES__XML_ATTR, getNlBytes().stream().map(x -> java.util.Base64.getEncoder().encodeToString(x)).collect(java.util.stream.Collectors.joining(", ")));
@@ -1316,7 +1319,18 @@ public class Nullables_Impl extends de.haumacher.msgbuf.data.AbstractDataObject 
 
 	/** Serializes all fields that are written as XML elements. */
 	protected void writeElements(javax.xml.stream.XMLStreamWriter out) throws javax.xml.stream.XMLStreamException {
-		// No element fields.
+		if (hasNlString()) {
+			java.util.List<String> texts = getNlString().stream().map(x -> String.valueOf(x)).collect(java.util.stream.Collectors.toList());
+			if (!internalIsXmlTextListAttribute(texts)) {
+				out.writeStartElement(NL_STRING__XML_ATTR);
+				for (String text : texts) {
+					out.writeStartElement("value");
+					out.writeCharacters(text);
+					out.writeEndElement();
+				}
+				out.writeEndElement();
+			}
+		}
 	}
 
 	/** Creates a new {@link test.xmlprimitives.data.Nullables} and reads properties from the content (attributes and inner tags) of the currently open element in the given {@link javax.xml.stream.XMLStreamReader}. */
@@ -1521,8 +1535,7 @@ public class Nullables_Impl extends de.haumacher.msgbuf.data.AbstractDataObject 
 				break;
 			}
 			case NL_STRING__XML_ATTR: {
-				String text = in.getElementText();
-				setNlString(java.util.Arrays.stream(text.isEmpty() ? new String[0] : text.split("\\s*,\\s*")).map(x -> x).collect(java.util.stream.Collectors.toList()));
+				setNlString(internalReadXmlTextList(in).stream().map(x -> x).collect(java.util.stream.Collectors.toList()));
 				break;
 			}
 			case NL_BYTES__XML_ATTR: {
@@ -1542,6 +1555,37 @@ public class Nullables_Impl extends de.haumacher.msgbuf.data.AbstractDataObject 
 			switch (in.next()) {
 				case javax.xml.stream.XMLStreamConstants.START_ELEMENT: level++; break;
 				case javax.xml.stream.XMLStreamConstants.END_ELEMENT: if (level == 0) { return; } else { level--; break; }
+			}
+		}
+	}
+
+	/** Whether the given values can be read back from a comma-separated attribute value. */
+	private static boolean internalIsXmlTextListAttribute(java.util.List<String> texts) {
+		String value = String.join(", ", texts);
+		return value.indexOf('\n') < 0 && value.indexOf('\r') < 0 && value.indexOf('\t') < 0 && texts.equals(internalSplitXmlTextList(value));
+	}
+
+	private static java.util.List<String> internalSplitXmlTextList(String value) {
+		return java.util.Arrays.asList(value.isEmpty() ? new String[0] : value.split("\\s*,\\s*"));
+	}
+
+	/** Reads the values from the element under the cursor, either one child element per value, or a comma-separated text. */
+	private static java.util.List<String> internalReadXmlTextList(javax.xml.stream.XMLStreamReader in) throws javax.xml.stream.XMLStreamException {
+		java.util.List<String> texts = new java.util.ArrayList<>();
+		StringBuilder value = new StringBuilder();
+		while (true) {
+			switch (in.next()) {
+				case javax.xml.stream.XMLStreamConstants.START_ELEMENT:
+				texts.add(in.getElementText());
+				break;
+				case javax.xml.stream.XMLStreamConstants.CHARACTERS:
+				case javax.xml.stream.XMLStreamConstants.CDATA:
+				case javax.xml.stream.XMLStreamConstants.SPACE:
+				case javax.xml.stream.XMLStreamConstants.ENTITY_REFERENCE:
+				value.append(in.getText());
+				break;
+				case javax.xml.stream.XMLStreamConstants.END_ELEMENT:
+				return texts.isEmpty() ? internalSplitXmlTextList(value.toString()) : texts;
 			}
 		}
 	}

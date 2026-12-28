@@ -605,14 +605,30 @@ public class Zoo_Impl extends de.haumacher.msgbuf.data.AbstractDataObject implem
 		@Override
 		protected void writeAttributes(javax.xml.stream.XMLStreamWriter out) throws javax.xml.stream.XMLStreamException {
 			super.writeAttributes(out);
-			out.writeAttribute(WORDS__XML_ATTR, getWords().stream().map(x -> x).collect(java.util.stream.Collectors.joining(", ")));
+			{
+				java.util.List<String> texts = getWords().stream().map(x -> String.valueOf(x)).collect(java.util.stream.Collectors.toList());
+				if (internalIsXmlTextListAttribute(texts)) {
+					out.writeAttribute(WORDS__XML_ATTR, String.join(", ", texts));
+				}
+			}
 		}
 
 		/** Serializes all fields that are written as XML elements. */
 		@Override
 		protected void writeElements(javax.xml.stream.XMLStreamWriter out) throws javax.xml.stream.XMLStreamException {
 			super.writeElements(out);
-			// No element fields.
+			{
+				java.util.List<String> texts = getWords().stream().map(x -> String.valueOf(x)).collect(java.util.stream.Collectors.toList());
+				if (!internalIsXmlTextListAttribute(texts)) {
+					out.writeStartElement(WORDS__XML_ATTR);
+					for (String text : texts) {
+						out.writeStartElement("value");
+						out.writeCharacters(text);
+						out.writeEndElement();
+					}
+					out.writeEndElement();
+				}
+			}
 		}
 
 		/** Creates a new {@link test.nested.data.Zoo.Parrot} and reads properties from the content (attributes and inner tags) of the currently open element in the given {@link javax.xml.stream.XMLStreamReader}. */
@@ -639,12 +655,42 @@ public class Zoo_Impl extends de.haumacher.msgbuf.data.AbstractDataObject implem
 		protected void readFieldXmlElement(javax.xml.stream.XMLStreamReader in, String localName) throws javax.xml.stream.XMLStreamException {
 			switch (localName) {
 				case WORDS__XML_ATTR: {
-					String text = in.getElementText();
-					setWords(java.util.Arrays.stream(text.isEmpty() ? new String[0] : text.split("\\s*,\\s*")).map(x -> x).collect(java.util.stream.Collectors.toList()));
+					setWords(internalReadXmlTextList(in).stream().map(x -> x).collect(java.util.stream.Collectors.toList()));
 					break;
 				}
 				default: {
 					super.readFieldXmlElement(in, localName);
+				}
+			}
+		}
+
+		/** Whether the given values can be read back from a comma-separated attribute value. */
+		private static boolean internalIsXmlTextListAttribute(java.util.List<String> texts) {
+			String value = String.join(", ", texts);
+			return value.indexOf('\n') < 0 && value.indexOf('\r') < 0 && value.indexOf('\t') < 0 && texts.equals(internalSplitXmlTextList(value));
+		}
+
+		private static java.util.List<String> internalSplitXmlTextList(String value) {
+			return java.util.Arrays.asList(value.isEmpty() ? new String[0] : value.split("\\s*,\\s*"));
+		}
+
+		/** Reads the values from the element under the cursor, either one child element per value, or a comma-separated text. */
+		private static java.util.List<String> internalReadXmlTextList(javax.xml.stream.XMLStreamReader in) throws javax.xml.stream.XMLStreamException {
+			java.util.List<String> texts = new java.util.ArrayList<>();
+			StringBuilder value = new StringBuilder();
+			while (true) {
+				switch (in.next()) {
+					case javax.xml.stream.XMLStreamConstants.START_ELEMENT:
+					texts.add(in.getElementText());
+					break;
+					case javax.xml.stream.XMLStreamConstants.CHARACTERS:
+					case javax.xml.stream.XMLStreamConstants.CDATA:
+					case javax.xml.stream.XMLStreamConstants.SPACE:
+					case javax.xml.stream.XMLStreamConstants.ENTITY_REFERENCE:
+					value.append(in.getText());
+					break;
+					case javax.xml.stream.XMLStreamConstants.END_ELEMENT:
+					return texts.isEmpty() ? internalSplitXmlTextList(value.toString()) : texts;
 				}
 			}
 		}

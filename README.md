@@ -231,7 +231,29 @@ PatchEvent event = PatchEvent.create()
 Object value = event.getPatch(); // Map, List, String, Number, Boolean, or null
 ```
 
-For binary serialization, json values are wrapped in a `JsonValue` message envelope (defined in `de.haumacher.msgbuf.json.value`). For XML, json values are encoded as JSON strings in element text.
+For binary serialization, json values are wrapped in a `JsonValue` message envelope (defined in `de.haumacher.msgbuf.json.value`). For XML, json values are encoded as JSON text in an attribute (see [XML format](#xml-format)).
+
+### XML format
+
+A field of a primitive or enum type is written as attribute, a reference to a message as element. The name of the
+attribute or element is derived from the field name (`myProp` becomes `my-prop`), see `@XmlName` and
+`option NoXmlNames`. The readers also accept the value of an attribute as text of an element with the same name.
+
+The values of a `repeated` field of a primitive or enum type are separated by commas:
+
+```xml
+<person names="Jane, Joe" ages="42, 43"/>
+```
+
+A list of texts (`string`, `json`, and enums with a comma in the `@Name` of a constant) that cannot be read back from
+this form is written as element with a `<value>` element for each entry instead. This is the case, if a value contains
+a comma, a line break or a tab, or if a blank next to a separator or an empty string would be lost:
+
+```xml
+<person ages="42, 43">
+    <names><value>Doe, Jane</value><value>Joe</value></names>
+</person>
+```
 
 ## Global protocol options
 
