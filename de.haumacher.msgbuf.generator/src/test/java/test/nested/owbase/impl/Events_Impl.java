@@ -375,6 +375,71 @@ public class Events_Impl extends de.haumacher.msgbuf.data.AbstractDataObject imp
 			return result;
 		}
 
+		/** Reads a {@link test.nested.owbase.Events.TextEvent} or a value of a subtype from the currently open element, whose name is the type of the value. */
+		public static TextEvent_Impl readTextEvent_XmlElement(javax.xml.stream.XMLStreamReader in) throws javax.xml.stream.XMLStreamException {
+			switch (in.getLocalName()) {
+				case test.nested.owbase.impl.Events_Impl.TextEvent_Impl.TEXT_EVENT__XML_ELEMENT: {
+					return test.nested.owbase.impl.Events_Impl.TextEvent_Impl.readTextEvent_XmlContent(in);
+				}
+
+				default: {
+					de.haumacher.msgbuf.data.Factory<? extends test.nested.owbase.Events.Event> factory = test.nested.owbase.Events.Event.XML_REGISTRY.get(in.getLocalName());
+					test.nested.owbase.Events.Event instance = factory == null ? null : factory.create();
+					if (instance instanceof TextEvent_Impl) {
+						TextEvent_Impl result = (TextEvent_Impl) instance;
+						result.readContentXml(in);
+						return result;
+					}
+					internalSkipUntilMatchingEndElement(in);
+					return null;
+				}
+			}
+		}
+
+		/** Reads the value of a field of type {@link test.nested.owbase.Events.TextEvent} from the currently open element, which contains either the properties of the value, or an element with the name of a subtype. */
+		public static TextEvent_Impl readTextEvent_XmlField(javax.xml.stream.XMLStreamReader in) throws javax.xml.stream.XMLStreamException {
+			TextEvent_Impl result = new TextEvent_Impl();
+			int attributes = in.getAttributeCount();
+			for (int n = 0; n < attributes; n++) {
+				result.readFieldXmlAttribute(in.getAttributeLocalName(n), in.getAttributeValue(n));
+			}
+			if (in.nextTag() == javax.xml.stream.XMLStreamConstants.END_ELEMENT) {
+				return result;
+			}
+
+			if (attributes == 0) {
+				switch (in.getLocalName()) {
+					case "text":
+					case "timestamp":
+					// A property of a value of exactly this type.
+					break;
+
+					default: {
+						de.haumacher.msgbuf.data.Factory<? extends test.nested.owbase.Events.Event> factory = test.nested.owbase.Events.Event.XML_REGISTRY.get(in.getLocalName());
+						test.nested.owbase.Events.Event instance = factory == null ? null : factory.create();
+						if (instance instanceof TextEvent_Impl) {
+							TextEvent_Impl value = (TextEvent_Impl) instance;
+							value.readContentXml(in);
+							internalSkipUntilMatchingEndElement(in);
+							return value;
+						}
+						internalSkipUntilMatchingEndElement(in);
+						if (in.nextTag() == javax.xml.stream.XMLStreamConstants.END_ELEMENT) {
+							// The only element, a value of an unknown type.
+							return null;
+						}
+						// An unknown property of a value of exactly this type.
+						break;
+					}
+				}
+			}
+
+			do {
+				result.readFieldXmlElement(in, in.getLocalName());
+			} while (in.nextTag() == javax.xml.stream.XMLStreamConstants.START_ELEMENT);
+			return result;
+		}
+
 		@Override
 		protected void readFieldXmlAttribute(String name, String value) {
 			switch (name) {
@@ -413,6 +478,10 @@ public class Events_Impl extends de.haumacher.msgbuf.data.AbstractDataObject imp
 
 	}
 
+	static {
+		de.haumacher.msgbuf.data.TypeRegistryLoader.ensureLoaded();
+	}
+
 	private final java.util.List<test.nested.owbase.Events.Event> _events = new de.haumacher.msgbuf.util.ReferenceList<test.nested.owbase.Events.Event>() {
 		@Override
 		protected void beforeAdd(int index, test.nested.owbase.Events.Event element) {
@@ -437,6 +506,11 @@ public class Events_Impl extends de.haumacher.msgbuf.data.AbstractDataObject imp
 	 */
 	public Events_Impl() {
 		super();
+	}
+
+	@Override
+	public TypeKind kind() {
+		return TypeKind.EVENTS;
 	}
 
 	@Override
@@ -607,6 +681,70 @@ public class Events_Impl extends de.haumacher.msgbuf.data.AbstractDataObject imp
 	public static Events_Impl readEvents_XmlContent(javax.xml.stream.XMLStreamReader in) throws javax.xml.stream.XMLStreamException {
 		Events_Impl result = new Events_Impl();
 		result.readContentXml(in);
+		return result;
+	}
+
+	/** Reads a {@link test.nested.owbase.Events} or a value of a subtype from the currently open element, whose name is the type of the value. */
+	public static Events_Impl readEvents_XmlElement(javax.xml.stream.XMLStreamReader in) throws javax.xml.stream.XMLStreamException {
+		switch (in.getLocalName()) {
+			case Events_Impl.EVENTS__XML_ELEMENT: {
+				return test.nested.owbase.impl.Events_Impl.readEvents_XmlContent(in);
+			}
+
+			default: {
+				de.haumacher.msgbuf.data.Factory<? extends test.nested.owbase.Events> factory = test.nested.owbase.Events.XML_REGISTRY.get(in.getLocalName());
+				test.nested.owbase.Events instance = factory == null ? null : factory.create();
+				if (instance instanceof Events_Impl) {
+					Events_Impl result = (Events_Impl) instance;
+					result.readContentXml(in);
+					return result;
+				}
+				internalSkipUntilMatchingEndElement(in);
+				return null;
+			}
+		}
+	}
+
+	/** Reads the value of a field of type {@link test.nested.owbase.Events} from the currently open element, which contains either the properties of the value, or an element with the name of a subtype. */
+	public static Events_Impl readEvents_XmlField(javax.xml.stream.XMLStreamReader in) throws javax.xml.stream.XMLStreamException {
+		Events_Impl result = new Events_Impl();
+		int attributes = in.getAttributeCount();
+		for (int n = 0; n < attributes; n++) {
+			result.readFieldXmlAttribute(in.getAttributeLocalName(n), in.getAttributeValue(n));
+		}
+		if (in.nextTag() == javax.xml.stream.XMLStreamConstants.END_ELEMENT) {
+			return result;
+		}
+
+		if (attributes == 0) {
+			switch (in.getLocalName()) {
+				case "events":
+				// A property of a value of exactly this type.
+				break;
+
+				default: {
+					de.haumacher.msgbuf.data.Factory<? extends test.nested.owbase.Events> factory = test.nested.owbase.Events.XML_REGISTRY.get(in.getLocalName());
+					test.nested.owbase.Events instance = factory == null ? null : factory.create();
+					if (instance instanceof Events_Impl) {
+						Events_Impl value = (Events_Impl) instance;
+						value.readContentXml(in);
+						internalSkipUntilMatchingEndElement(in);
+						return value;
+					}
+					internalSkipUntilMatchingEndElement(in);
+					if (in.nextTag() == javax.xml.stream.XMLStreamConstants.END_ELEMENT) {
+						// The only element, a value of an unknown type.
+						return null;
+					}
+					// An unknown property of a value of exactly this type.
+					break;
+				}
+			}
+		}
+
+		do {
+			result.readFieldXmlElement(in, in.getLocalName());
+		} while (in.nextTag() == javax.xml.stream.XMLStreamConstants.START_ELEMENT);
 		return result;
 	}
 

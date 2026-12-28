@@ -211,7 +211,7 @@ public interface Expr extends de.haumacher.msgbuf.data.DataObject, de.haumacher.
 		switch (type) {
 			case test.nested.recursive.Expr.Literal.LITERAL__TYPE_ID: result = test.nested.recursive.impl.Expr_Impl.Literal_Impl.readLiteral_Content(in); break;
 			case test.nested.recursive.Expr.Sum.SUM__TYPE_ID: result = test.nested.recursive.impl.Expr_Impl.Sum_Impl.readSum_Content(in); break;
-			default: result = null; while (in.hasNext()) {in.skipValue(); }
+			default: result = null; while (in.hasNext()) { in.nextName(); in.skipValue(); }
 		}
 		in.endObject();
 		return result;

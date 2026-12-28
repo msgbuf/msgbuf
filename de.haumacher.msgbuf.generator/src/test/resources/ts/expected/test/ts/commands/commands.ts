@@ -528,22 +528,114 @@ export function isAnyEmptyJson(value: unknown): value is AnyEmptyJson {
 }
 
 /**
- * Concrete root of a hierarchy without type tags: no helpers.
+ * Concrete root of a hierarchy: a value of exactly this type has no type tag.
  */
 export interface PlainJson {
 	name: string;
 }
 
 /**
- * Specialization of a concrete root: no helpers.
+ * Specialization of a concrete root, tagged in a field of the type of the root.
  */
 export interface FancyJson extends PlainJson {
 	color: string;
 }
 
 /**
- * An abstract message below a concrete root: no helpers.
+ * Creates the type-tagged JSON representation of a {@link FancyJson}.
+ */
+export function tagFancy(self: FancyJson): ['Fancy', FancyJson] {
+	return ['Fancy', self];
+}
+
+/**
+ * An abstract message below a concrete root.
  *
  * Abstract type, the properties are only present in the JSON of its concrete specializations.
  */
 export interface AbstractedJson extends PlainJson {}
+
+/**
+ * Polymorphic JSON representation of a {@link AbstractedJson}: a tuple of the type ID and the properties of a concrete type.
+ */
+export type AnyAbstractedJson = ['Detailed', DetailedJson];
+
+/**
+ * Handlers for all concrete types of {@link AbstractedJson}.
+ */
+export interface AbstractedJsonVisitor<R> {
+	/**
+	 * Handles a {@link DetailedJson}.
+	 */
+	visitDetailed(self: DetailedJson): R;
+}
+
+/**
+ * Dispatches a type-tagged {@link AnyAbstractedJson} value to the handler of its concrete type.
+ *
+ * @throws Error if the type ID is not known.
+ */
+export function visitAbstractedJson<R>(value: AnyAbstractedJson, visitor: AbstractedJsonVisitor<R>): R {
+	switch (value[0]) {
+		case 'Detailed': return visitor.visitDetailed(value[1]);
+		default: {
+			const unknownType: never = value[0];
+			throw new Error('Unknown type ID: ' + unknownType);
+		}
+	}
+}
+
+/**
+ * Checks whether the given value is a type-tagged {@link AnyAbstractedJson} value: a tuple of a known type ID and an object.
+ *
+ * Only the type ID and the shape of the tuple are checked, not the properties of the object.
+ */
+export function isAnyAbstractedJson(value: unknown): value is AnyAbstractedJson {
+	return Array.isArray(value) && value.length === 2
+		&& value[0] === 'Detailed'
+		&& typeof value[1] === 'object' && value[1] !== null && !Array.isArray(value[1]);
+}
+
+/**
+ * Specialization of the abstract message below a concrete root.
+ */
+export interface DetailedJson extends AbstractedJson {
+	details: string;
+}
+
+/**
+ * Creates the type-tagged JSON representation of a {@link DetailedJson}.
+ */
+export function tagDetailed(self: DetailedJson): ['Detailed', DetailedJson] {
+	return ['Detailed', self];
+}
+
+/**
+ * References to concrete messages with and without specializations.
+ */
+export interface SelectionJson {
+	plain?: PlainJson | ['Fancy', FancyJson] | ['Detailed', DetailedJson];
+
+	plains: Array<PlainJson | ['Fancy', FancyJson] | ['Detailed', DetailedJson]>;
+
+	/**
+	 * Has no specialization.
+	 */
+	fancy?: FancyJson;
+
+	abstracted?: AnyAbstractedJson;
+
+	/**
+	 * Concrete message with a specialization below an abstract root.
+	 */
+	insert?: InsertJson | ['Replace', ReplaceJson];
+}
+
+export namespace SelectionJson {
+	/**
+	 * A nested message with the same references.
+	 */
+	export interface Part {
+		plains: Array<PlainJson | ['Fancy', FancyJson] | ['Detailed', DetailedJson]>;
+	}
+}

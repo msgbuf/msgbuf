@@ -81,7 +81,7 @@ public interface Level1 extends de.haumacher.msgbuf.data.DataObject, de.haumache
 					case test.nested.data.Level1.Level2.Branch.BRANCH__TYPE_ID: result = test.nested.data.impl.Level1_Impl.Level2_Impl.Branch_Impl.readBranch_Content(in); break;
 					case test.nested.data.Level1.Level2.Root.ROOT__TYPE_ID: result = test.nested.data.impl.Level1_Impl.Level2_Impl.Root_Impl.readRoot_Content(in); break;
 					case test.nested.data.Level1.Level2.Leaf.LEAF__TYPE_ID: result = test.nested.data.impl.Level1_Impl.Level2_Impl.Leaf_Impl.readLeaf_Content(in); break;
-					default: result = null; while (in.hasNext()) {in.skipValue(); }
+					default: result = null; while (in.hasNext()) { in.nextName(); in.skipValue(); }
 				}
 				in.endObject();
 				return result;
@@ -163,7 +163,7 @@ public interface Level1 extends de.haumacher.msgbuf.data.DataObject, de.haumache
 				switch (type) {
 					case test.nested.data.Level1.Level2.Branch.BRANCH__TYPE_ID: result = test.nested.data.impl.Level1_Impl.Level2_Impl.Branch_Impl.readBranch_Content(in); break;
 					case test.nested.data.Level1.Level2.Root.ROOT__TYPE_ID: result = test.nested.data.impl.Level1_Impl.Level2_Impl.Root_Impl.readRoot_Content(in); break;
-					default: result = null; while (in.hasNext()) {in.skipValue(); }
+					default: result = null; while (in.hasNext()) { in.nextName(); in.skipValue(); }
 				}
 				in.endObject();
 				return result;

@@ -33,6 +33,30 @@ public interface TextEvent extends test.openworld.base.SSEEvent {
 
 	/** Reads a new instance from the given reader. */
 	static test.openworld.base.TextEvent readTextEvent(de.haumacher.msgbuf.json.JsonReader in) throws java.io.IOException {
+		if (in.peek() == de.haumacher.msgbuf.json.JsonToken.BEGIN_ARRAY) {
+			// A value of a subtype with its type.
+			test.openworld.base.TextEvent result;
+			in.beginArray();
+			String type = in.nextString();
+			switch (type) {
+				case TextEvent.TEXT_EVENT__TYPE: result = test.openworld.base.TextEvent.readTextEvent(in); break;
+				default: {
+					de.haumacher.msgbuf.data.TypeRegistryLoader.ensureLoaded();
+					de.haumacher.msgbuf.data.Factory<? extends test.openworld.base.SSEEvent> factory = test.openworld.base.SSEEvent.REGISTRY.get(type);
+					test.openworld.base.SSEEvent instance = factory == null ? null : factory.create();
+					if (instance instanceof test.openworld.base.TextEvent) {
+						result = (test.openworld.base.TextEvent) instance;
+						result.readContent(in);
+					} else {
+						in.skipValue();
+						result = null;
+					}
+				} break;
+			}
+			in.endArray();
+			return result;
+		}
+
 		test.openworld.base.impl.TextEvent_Impl result = new test.openworld.base.impl.TextEvent_Impl();
 		result.readContent(in);
 		return result;

@@ -61,7 +61,7 @@ public interface BaseMsg extends de.haumacher.msgbuf.data.DataObject, de.haumach
 		switch (type) {
 			case test.underscorename.SomeName.SOME_NAME__TYPE_ID: result = test.underscorename.impl.SomeName_Impl.readsome_name_Content(in); break;
 			case test.underscorename.AnnotatedMessage.ANNOTATED_MESSAGE__TYPE_ID: result = test.underscorename.impl.AnnotatedMessage_Impl.readannotated_message_Content(in); break;
-			default: result = null; while (in.hasNext()) {in.skipValue(); }
+			default: result = null; while (in.hasNext()) { in.nextName(); in.skipValue(); }
 		}
 		in.endObject();
 		return result;

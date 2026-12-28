@@ -154,6 +154,72 @@ public class Forest_Impl extends de.haumacher.msgbuf.data.AbstractDataObject imp
 			return result;
 		}
 
+		/** Reads a {@link test.openworld.deep.ext1.Forest.Oak} or a value of a subtype from the currently open element, whose name is the type of the value. */
+		public static Oak_Impl readOak_XmlElement(javax.xml.stream.XMLStreamReader in) throws javax.xml.stream.XMLStreamException {
+			switch (in.getLocalName()) {
+				case test.openworld.deep.ext1.impl.Forest_Impl.Oak_Impl.OAK__XML_ELEMENT: {
+					return test.openworld.deep.ext1.impl.Forest_Impl.Oak_Impl.readOak_XmlContent(in);
+				}
+
+				default: {
+					de.haumacher.msgbuf.data.Factory<? extends test.openworld.deep.base.Habitat.Plant> factory = test.openworld.deep.base.Habitat.Plant.XML_REGISTRY.get(in.getLocalName());
+					test.openworld.deep.base.Habitat.Plant instance = factory == null ? null : factory.create();
+					if (instance instanceof Oak_Impl) {
+						Oak_Impl result = (Oak_Impl) instance;
+						result.readContentXml(in);
+						return result;
+					}
+					internalSkipUntilMatchingEndElement(in);
+					return null;
+				}
+			}
+		}
+
+		/** Reads the value of a field of type {@link test.openworld.deep.ext1.Forest.Oak} from the currently open element, which contains either the properties of the value, or an element with the name of a subtype. */
+		public static Oak_Impl readOak_XmlField(javax.xml.stream.XMLStreamReader in) throws javax.xml.stream.XMLStreamException {
+			Oak_Impl result = new Oak_Impl();
+			int attributes = in.getAttributeCount();
+			for (int n = 0; n < attributes; n++) {
+				result.readFieldXmlAttribute(in.getAttributeLocalName(n), in.getAttributeValue(n));
+			}
+			if (in.nextTag() == javax.xml.stream.XMLStreamConstants.END_ELEMENT) {
+				return result;
+			}
+
+			if (attributes == 0) {
+				switch (in.getLocalName()) {
+					case "age":
+					case "height":
+					case "species":
+					// A property of a value of exactly this type.
+					break;
+
+					default: {
+						de.haumacher.msgbuf.data.Factory<? extends test.openworld.deep.base.Habitat.Plant> factory = test.openworld.deep.base.Habitat.Plant.XML_REGISTRY.get(in.getLocalName());
+						test.openworld.deep.base.Habitat.Plant instance = factory == null ? null : factory.create();
+						if (instance instanceof Oak_Impl) {
+							Oak_Impl value = (Oak_Impl) instance;
+							value.readContentXml(in);
+							internalSkipUntilMatchingEndElement(in);
+							return value;
+						}
+						internalSkipUntilMatchingEndElement(in);
+						if (in.nextTag() == javax.xml.stream.XMLStreamConstants.END_ELEMENT) {
+							// The only element, a value of an unknown type.
+							return null;
+						}
+						// An unknown property of a value of exactly this type.
+						break;
+					}
+				}
+			}
+
+			do {
+				result.readFieldXmlElement(in, in.getLocalName());
+			} while (in.nextTag() == javax.xml.stream.XMLStreamConstants.START_ELEMENT);
+			return result;
+		}
+
 		@Override
 		protected void readFieldXmlAttribute(String name, String value) {
 			switch (name) {
@@ -190,6 +256,10 @@ public class Forest_Impl extends de.haumacher.msgbuf.data.AbstractDataObject imp
 
 	}
 
+	static {
+		de.haumacher.msgbuf.data.TypeRegistryLoader.ensureLoaded();
+	}
+
 	/**
 	 * Creates a {@link Forest_Impl} instance.
 	 *
@@ -197,6 +267,11 @@ public class Forest_Impl extends de.haumacher.msgbuf.data.AbstractDataObject imp
 	 */
 	public Forest_Impl() {
 		super();
+	}
+
+	@Override
+	public TypeKind kind() {
+		return TypeKind.FOREST;
 	}
 
 	protected de.haumacher.msgbuf.observer.Listener _listener = de.haumacher.msgbuf.observer.Listener.NONE;
@@ -258,6 +333,66 @@ public class Forest_Impl extends de.haumacher.msgbuf.data.AbstractDataObject imp
 	public static Forest_Impl readForest_XmlContent(javax.xml.stream.XMLStreamReader in) throws javax.xml.stream.XMLStreamException {
 		Forest_Impl result = new Forest_Impl();
 		result.readContentXml(in);
+		return result;
+	}
+
+	/** Reads a {@link test.openworld.deep.ext1.Forest} or a value of a subtype from the currently open element, whose name is the type of the value. */
+	public static Forest_Impl readForest_XmlElement(javax.xml.stream.XMLStreamReader in) throws javax.xml.stream.XMLStreamException {
+		switch (in.getLocalName()) {
+			case Forest_Impl.FOREST__XML_ELEMENT: {
+				return test.openworld.deep.ext1.impl.Forest_Impl.readForest_XmlContent(in);
+			}
+
+			default: {
+				de.haumacher.msgbuf.data.Factory<? extends test.openworld.deep.ext1.Forest> factory = test.openworld.deep.ext1.Forest.XML_REGISTRY.get(in.getLocalName());
+				test.openworld.deep.ext1.Forest instance = factory == null ? null : factory.create();
+				if (instance instanceof Forest_Impl) {
+					Forest_Impl result = (Forest_Impl) instance;
+					result.readContentXml(in);
+					return result;
+				}
+				internalSkipUntilMatchingEndElement(in);
+				return null;
+			}
+		}
+	}
+
+	/** Reads the value of a field of type {@link test.openworld.deep.ext1.Forest} from the currently open element, which contains either the properties of the value, or an element with the name of a subtype. */
+	public static Forest_Impl readForest_XmlField(javax.xml.stream.XMLStreamReader in) throws javax.xml.stream.XMLStreamException {
+		Forest_Impl result = new Forest_Impl();
+		int attributes = in.getAttributeCount();
+		for (int n = 0; n < attributes; n++) {
+			result.readFieldXmlAttribute(in.getAttributeLocalName(n), in.getAttributeValue(n));
+		}
+		if (in.nextTag() == javax.xml.stream.XMLStreamConstants.END_ELEMENT) {
+			return result;
+		}
+
+		if (attributes == 0) {
+			switch (in.getLocalName()) {
+				default: {
+					de.haumacher.msgbuf.data.Factory<? extends test.openworld.deep.ext1.Forest> factory = test.openworld.deep.ext1.Forest.XML_REGISTRY.get(in.getLocalName());
+					test.openworld.deep.ext1.Forest instance = factory == null ? null : factory.create();
+					if (instance instanceof Forest_Impl) {
+						Forest_Impl value = (Forest_Impl) instance;
+						value.readContentXml(in);
+						internalSkipUntilMatchingEndElement(in);
+						return value;
+					}
+					internalSkipUntilMatchingEndElement(in);
+					if (in.nextTag() == javax.xml.stream.XMLStreamConstants.END_ELEMENT) {
+						// The only element, a value of an unknown type.
+						return null;
+					}
+					// An unknown property of a value of exactly this type.
+					break;
+				}
+			}
+		}
+
+		do {
+			result.readFieldXmlElement(in, in.getLocalName());
+		} while (in.nextTag() == javax.xml.stream.XMLStreamConstants.START_ELEMENT);
 		return result;
 	}
 

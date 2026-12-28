@@ -108,7 +108,7 @@ public interface Zoo extends de.haumacher.msgbuf.data.DataObject, de.haumacher.m
 			test.nested.data.Zoo.Bird result;
 			switch (type) {
 				case test.nested.data.Zoo.Parrot.PARROT__TYPE_ID: result = test.nested.data.impl.Zoo_Impl.Parrot_Impl.readParrot_Content(in); break;
-				default: result = null; while (in.hasNext()) {in.skipValue(); }
+				default: result = null; while (in.hasNext()) { in.nextName(); in.skipValue(); }
 			}
 			in.endObject();
 			return result;

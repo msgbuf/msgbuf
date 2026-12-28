@@ -135,6 +135,29 @@ public class Util {
 		return type instanceof CustomType && ((CustomType) type).getDefinition() instanceof EnumDef;
 	}
 
+	/**
+	 * Whether a value of the given message type may be a value of a subtype.
+	 *
+	 * <p>
+	 * With <code>option OpenWorld</code>, the subtypes may be defined in other files that are not
+	 * known when the code for the given message is generated.
+	 * </p>
+	 */
+	public static boolean mayHaveSubtypes(MessageDef def) {
+		return !def.getSpecializations().isEmpty() || getFlag(definingFile(def), "OpenWorld");
+	}
+
+	/**
+	 * The message at the top of the hierarchy of the given message.
+	 */
+	public static MessageDef hierarchyRoot(MessageDef def) {
+		MessageDef result = def;
+		while (result.getExtendedDef() != null) {
+			result = result.getExtendedDef();
+		}
+		return result;
+	}
+
 	public static List<MessageDef> concreteTransitiveSpecializations(MessageDef def) {
 		return transitiveSpecializations(def).stream().filter(m -> !m.isAbstract()).collect(Collectors.toList());
 	}

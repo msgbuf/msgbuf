@@ -5,6 +5,10 @@ package test.openworld.deep.ext1.impl;
  */
 public class Pond_Impl extends de.haumacher.msgbuf.data.AbstractDataObject implements test.openworld.deep.ext1.Pond {
 
+	static {
+		de.haumacher.msgbuf.data.TypeRegistryLoader.ensureLoaded();
+	}
+
 	private test.openworld.deep.ext1.Fish _king = null;
 
 	private final java.util.List<test.openworld.deep.ext1.Fish> _school = new de.haumacher.msgbuf.util.ReferenceList<test.openworld.deep.ext1.Fish>() {
@@ -31,6 +35,11 @@ public class Pond_Impl extends de.haumacher.msgbuf.data.AbstractDataObject imple
 	 */
 	public Pond_Impl() {
 		super();
+	}
+
+	@Override
+	public TypeKind kind() {
+		return TypeKind.POND;
 	}
 
 	@Override
@@ -240,6 +249,71 @@ public class Pond_Impl extends de.haumacher.msgbuf.data.AbstractDataObject imple
 	public static Pond_Impl readPond_XmlContent(javax.xml.stream.XMLStreamReader in) throws javax.xml.stream.XMLStreamException {
 		Pond_Impl result = new Pond_Impl();
 		result.readContentXml(in);
+		return result;
+	}
+
+	/** Reads a {@link test.openworld.deep.ext1.Pond} or a value of a subtype from the currently open element, whose name is the type of the value. */
+	public static Pond_Impl readPond_XmlElement(javax.xml.stream.XMLStreamReader in) throws javax.xml.stream.XMLStreamException {
+		switch (in.getLocalName()) {
+			case Pond_Impl.POND__XML_ELEMENT: {
+				return test.openworld.deep.ext1.impl.Pond_Impl.readPond_XmlContent(in);
+			}
+
+			default: {
+				de.haumacher.msgbuf.data.Factory<? extends test.openworld.deep.ext1.Pond> factory = test.openworld.deep.ext1.Pond.XML_REGISTRY.get(in.getLocalName());
+				test.openworld.deep.ext1.Pond instance = factory == null ? null : factory.create();
+				if (instance instanceof Pond_Impl) {
+					Pond_Impl result = (Pond_Impl) instance;
+					result.readContentXml(in);
+					return result;
+				}
+				internalSkipUntilMatchingEndElement(in);
+				return null;
+			}
+		}
+	}
+
+	/** Reads the value of a field of type {@link test.openworld.deep.ext1.Pond} from the currently open element, which contains either the properties of the value, or an element with the name of a subtype. */
+	public static Pond_Impl readPond_XmlField(javax.xml.stream.XMLStreamReader in) throws javax.xml.stream.XMLStreamException {
+		Pond_Impl result = new Pond_Impl();
+		int attributes = in.getAttributeCount();
+		for (int n = 0; n < attributes; n++) {
+			result.readFieldXmlAttribute(in.getAttributeLocalName(n), in.getAttributeValue(n));
+		}
+		if (in.nextTag() == javax.xml.stream.XMLStreamConstants.END_ELEMENT) {
+			return result;
+		}
+
+		if (attributes == 0) {
+			switch (in.getLocalName()) {
+				case "king":
+				case "school":
+				// A property of a value of exactly this type.
+				break;
+
+				default: {
+					de.haumacher.msgbuf.data.Factory<? extends test.openworld.deep.ext1.Pond> factory = test.openworld.deep.ext1.Pond.XML_REGISTRY.get(in.getLocalName());
+					test.openworld.deep.ext1.Pond instance = factory == null ? null : factory.create();
+					if (instance instanceof Pond_Impl) {
+						Pond_Impl value = (Pond_Impl) instance;
+						value.readContentXml(in);
+						internalSkipUntilMatchingEndElement(in);
+						return value;
+					}
+					internalSkipUntilMatchingEndElement(in);
+					if (in.nextTag() == javax.xml.stream.XMLStreamConstants.END_ELEMENT) {
+						// The only element, a value of an unknown type.
+						return null;
+					}
+					// An unknown property of a value of exactly this type.
+					break;
+				}
+			}
+		}
+
+		do {
+			result.readFieldXmlElement(in, in.getLocalName());
+		} while (in.nextTag() == javax.xml.stream.XMLStreamConstants.START_ELEMENT);
 		return result;
 	}
 

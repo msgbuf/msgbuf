@@ -31,6 +31,9 @@ public interface Node extends de.haumacher.msgbuf.data.DataObject, de.haumacher.
 		/** @see #getWeight() */
 		String WEIGHT__PROP = "weight";
 
+		/** Identifier for the {@link test.nested.recursive.Node.Special} type in binary format. */
+		static final int SPECIAL__TYPE_ID = 2;
+
 		/** Identifier for the property {@link #getWeight()} in binary format. */
 		static final int WEIGHT__ID = 3;
 
@@ -89,6 +92,9 @@ public interface Node extends de.haumacher.msgbuf.data.DataObject, de.haumacher.
 	/** @see #getChildren() */
 	String CHILDREN__PROP = "children";
 
+	/** Identifier for the {@link test.nested.recursive.Node} type in binary format. */
+	static final int NODE__TYPE_ID = 1;
+
 	/** Identifier for the property {@link #getName()} in binary format. */
 	static final int NAME__ID = 1;
 
@@ -130,15 +136,44 @@ public interface Node extends de.haumacher.msgbuf.data.DataObject, de.haumacher.
 
 	/** Reads a new instance from the given reader. */
 	static test.nested.recursive.Node readNode(de.haumacher.msgbuf.json.JsonReader in) throws java.io.IOException {
+		if (in.peek() == de.haumacher.msgbuf.json.JsonToken.BEGIN_ARRAY) {
+			// A value of a subtype with its type.
+			test.nested.recursive.Node result;
+			in.beginArray();
+			String type = in.nextString();
+			switch (type) {
+				case Node.NODE__TYPE: result = test.nested.recursive.Node.readNode(in); break;
+				case test.nested.recursive.Node.Special.SPECIAL__TYPE: result = test.nested.recursive.Node.Special.readSpecial(in); break;
+				default: in.skipValue(); result = null; break;
+			}
+			in.endArray();
+			return result;
+		}
+
 		test.nested.recursive.impl.Node_Impl result = new test.nested.recursive.impl.Node_Impl();
 		result.readContent(in);
 		return result;
 	}
 
+	/** The binary identifier for this concrete type in the polymorphic {@link test.nested.recursive.Node} hierarchy. */
+	abstract int typeId();
+
 	/** Reads a new instance from the given reader. */
 	static test.nested.recursive.Node readNode(de.haumacher.msgbuf.binary.DataReader in) throws java.io.IOException {
 		in.beginObject();
-		test.nested.recursive.Node result = test.nested.recursive.impl.Node_Impl.readNode_Content(in);
+		test.nested.recursive.Node result;
+		int field = in.hasNext() ? in.nextName() : -1;
+		if (field == 0) {
+			int type = in.nextInt();
+			switch (type) {
+				case test.nested.recursive.Node.NODE__TYPE_ID: result = test.nested.recursive.impl.Node_Impl.readNode_Content(in); break;
+				case test.nested.recursive.Node.Special.SPECIAL__TYPE_ID: result = test.nested.recursive.impl.Node_Impl.Special_Impl.readSpecial_Content(in); break;
+				default: result = null; while (in.hasNext()) { in.nextName(); in.skipValue(); }
+			}
+		} else {
+			// A value of exactly this type.
+			result = test.nested.recursive.impl.Node_Impl.readNode_Content(in, field);
+		}
 		in.endObject();
 		return result;
 	}

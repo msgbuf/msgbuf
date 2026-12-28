@@ -35,7 +35,7 @@ public interface AtomicShape extends test.novisit.Shape {
 		switch (type) {
 			case test.novisit.Circle.CIRCLE__TYPE_ID: result = test.novisit.impl.Circle_Impl.readCircle_Content(in); break;
 			case test.novisit.Rectangle.RECTANGLE__TYPE_ID: result = test.novisit.impl.Rectangle_Impl.readRectangle_Content(in); break;
-			default: result = null; while (in.hasNext()) {in.skipValue(); }
+			default: result = null; while (in.hasNext()) { in.nextName(); in.skipValue(); }
 		}
 		in.endObject();
 		return result;

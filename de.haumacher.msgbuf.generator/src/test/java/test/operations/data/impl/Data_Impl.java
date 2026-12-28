@@ -37,7 +37,7 @@ public class Data_Impl extends de.haumacher.msgbuf.data.AbstractDataObject imple
 		_x = value;
 	}
 
-	/** The type identifier for this concrete subtype. */
+	@Override
 	public String jsonType() {
 		return DATA__TYPE;
 	}

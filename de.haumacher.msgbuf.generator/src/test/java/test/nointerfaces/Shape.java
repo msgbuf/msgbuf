@@ -249,7 +249,7 @@ public abstract class Shape extends de.haumacher.msgbuf.data.AbstractDataObject 
 			case test.nointerfaces.Rectangle.RECTANGLE__TYPE_ID: result = test.nointerfaces.Rectangle.readRectangle_Content(in); break;
 			case test.nointerfaces.Group.GROUP__TYPE_ID: result = test.nointerfaces.Group.readGroup_Content(in); break;
 			case test.nointerfaces.Car.CAR__TYPE_ID: result = test.nointerfaces.Car.readCar_Content(in); break;
-			default: result = null; while (in.hasNext()) {in.skipValue(); }
+			default: result = null; while (in.hasNext()) { in.nextName(); in.skipValue(); }
 		}
 		in.endObject();
 		return result;

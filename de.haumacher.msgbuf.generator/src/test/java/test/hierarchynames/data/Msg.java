@@ -46,7 +46,7 @@ public interface Msg extends de.haumacher.msgbuf.data.DataObject, de.haumacher.m
 		switch (type) {
 			case test.hierarchynames.data.A.Item.ITEM__TYPE_ID: result = test.hierarchynames.data.impl.A_Impl.Item_Impl.readItem_Content(in); break;
 			case test.hierarchynames.data.B.Item.ITEM__TYPE_ID: result = test.hierarchynames.data.impl.B_Impl.Item_Impl.readItem_Content(in); break;
-			default: result = null; while (in.hasNext()) {in.skipValue(); }
+			default: result = null; while (in.hasNext()) { in.nextName(); in.skipValue(); }
 		}
 		in.endObject();
 		return result;

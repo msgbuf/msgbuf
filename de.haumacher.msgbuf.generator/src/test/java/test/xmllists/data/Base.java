@@ -45,6 +45,9 @@ public interface Base extends de.haumacher.msgbuf.data.DataObject, de.haumacher.
 	/** @see #getLabel() */
 	String LABEL__PROP = "label";
 
+	/** Identifier for the {@link test.xmllists.data.Base} type in binary format. */
+	static final int BASE__TYPE_ID = 1;
+
 	/** Identifier for the property {@link #getNames()} in binary format. */
 	static final int NAMES__ID = 1;
 
@@ -191,15 +194,44 @@ public interface Base extends de.haumacher.msgbuf.data.DataObject, de.haumacher.
 
 	/** Reads a new instance from the given reader. */
 	static test.xmllists.data.Base readBase(de.haumacher.msgbuf.json.JsonReader in) throws java.io.IOException {
+		if (in.peek() == de.haumacher.msgbuf.json.JsonToken.BEGIN_ARRAY) {
+			// A value of a subtype with its type.
+			test.xmllists.data.Base result;
+			in.beginArray();
+			String type = in.nextString();
+			switch (type) {
+				case Base.BASE__TYPE: result = test.xmllists.data.Base.readBase(in); break;
+				case Derived.DERIVED__TYPE: result = test.xmllists.data.Derived.readDerived(in); break;
+				default: in.skipValue(); result = null; break;
+			}
+			in.endArray();
+			return result;
+		}
+
 		test.xmllists.data.impl.Base_Impl result = new test.xmllists.data.impl.Base_Impl();
 		result.readContent(in);
 		return result;
 	}
 
+	/** The binary identifier for this concrete type in the polymorphic {@link test.xmllists.data.Base} hierarchy. */
+	abstract int typeId();
+
 	/** Reads a new instance from the given reader. */
 	static test.xmllists.data.Base readBase(de.haumacher.msgbuf.binary.DataReader in) throws java.io.IOException {
 		in.beginObject();
-		test.xmllists.data.Base result = test.xmllists.data.impl.Base_Impl.readBase_Content(in);
+		test.xmllists.data.Base result;
+		int field = in.hasNext() ? in.nextName() : -1;
+		if (field == 0) {
+			int type = in.nextInt();
+			switch (type) {
+				case test.xmllists.data.Base.BASE__TYPE_ID: result = test.xmllists.data.impl.Base_Impl.readBase_Content(in); break;
+				case test.xmllists.data.Derived.DERIVED__TYPE_ID: result = test.xmllists.data.impl.Derived_Impl.readDerived_Content(in); break;
+				default: result = null; while (in.hasNext()) { in.nextName(); in.skipValue(); }
+			}
+		} else {
+			// A value of exactly this type.
+			result = test.xmllists.data.impl.Base_Impl.readBase_Content(in, field);
+		}
 		in.endObject();
 		return result;
 	}

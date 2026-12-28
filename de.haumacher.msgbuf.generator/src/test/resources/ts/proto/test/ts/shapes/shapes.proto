@@ -91,7 +91,7 @@ message ButtonState {
 	repeated Point points;
 }
 
-/** Concrete base class: JSON has no type information. */
+/** Concrete base class: JSON has type information only for a specialization. */
 message Base {
 	string name;
 }

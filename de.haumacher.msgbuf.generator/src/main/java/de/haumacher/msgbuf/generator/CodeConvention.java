@@ -258,6 +258,13 @@ public class CodeConvention {
 		return "read" + name + "_Content";
 	}
 	
+	/**
+	 * Name of the method writing a value of a field of the given type in binary format.
+	 */
+	public static String writerNameContent(Definition def) {
+		return "write" + def.getName() + "_Content";
+	}
+
 	public static String readerName(Definition def) {
 		return readerName(def.getName());
 	}

@@ -37,4 +37,9 @@ message Log {
 	repeated Event events;
 
 	map<string, Change> latest;
+
+	/** May also be a specialization of another file. */
+	Ping ping;
+
+	map<string, Ping> pings;
 }

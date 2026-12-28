@@ -61,7 +61,7 @@ public interface Base extends de.haumacher.msgbuf.data.DataObject, de.haumacher.
 		switch (type) {
 			case test.embedded.data.A.A__TYPE_ID: result = test.embedded.data.impl.A_Impl.readA_Content(in); break;
 			case test.embedded.data.B.B__TYPE_ID: result = test.embedded.data.impl.B_Impl.readB_Content(in); break;
-			default: result = null; while (in.hasNext()) {in.skipValue(); }
+			default: result = null; while (in.hasNext()) { in.nextName(); in.skipValue(); }
 		}
 		in.endObject();
 		return result;

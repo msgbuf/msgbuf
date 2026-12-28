@@ -90,7 +90,7 @@ public interface Shape extends de.haumacher.msgbuf.binary.BinaryDataObject, de.h
 			case test.nojson.Rectangle.RECTANGLE__TYPE_ID: result = test.nojson.impl.Rectangle_Impl.readRectangle_Content(in); break;
 			case test.nojson.Group.GROUP__TYPE_ID: result = test.nojson.impl.Group_Impl.readGroup_Content(in); break;
 			case test.nojson.Car.CAR__TYPE_ID: result = test.nojson.impl.Car_Impl.readCar_Content(in); break;
-			default: result = null; while (in.hasNext()) {in.skipValue(); }
+			default: result = null; while (in.hasNext()) { in.nextName(); in.skipValue(); }
 		}
 		in.endObject();
 		return result;

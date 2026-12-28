@@ -6,7 +6,6 @@ syntax = "msgbuf";
 package test.xmllists.nointerfaces.data;
 
 option NoInterfaces;
-option NoTypeKind;
 
 enum Mode {
 	PLAIN;

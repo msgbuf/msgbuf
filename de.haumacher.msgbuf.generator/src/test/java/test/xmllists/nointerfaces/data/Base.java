@@ -2,6 +2,18 @@ package test.xmllists.nointerfaces.data;
 
 public class Base extends de.haumacher.msgbuf.data.AbstractDataObject implements de.haumacher.msgbuf.binary.BinaryDataObject, de.haumacher.msgbuf.observer.Observable, de.haumacher.msgbuf.xml.XmlSerializable {
 
+	/** Type codes for the {@link test.xmllists.nointerfaces.data.Base} hierarchy. */
+	public enum TypeKind {
+
+		/** Type literal for {@link test.xmllists.nointerfaces.data.Base}. */
+		BASE,
+
+		/** Type literal for {@link test.xmllists.nointerfaces.data.Derived}. */
+		DERIVED,
+		;
+
+	}
+
 	/**
 	 * Creates a {@link test.xmllists.nointerfaces.data.Base} instance.
 	 */
@@ -32,6 +44,9 @@ public class Base extends de.haumacher.msgbuf.data.AbstractDataObject implements
 
 	/** @see #getLabel() */
 	public static final String LABEL__PROP = "label";
+
+	/** Identifier for the {@link test.xmllists.nointerfaces.data.Base} type in binary format. */
+	static final int BASE__TYPE_ID = 1;
 
 	/** Identifier for the property {@link #getNames()} in binary format. */
 	static final int NAMES__ID = 1;
@@ -165,6 +180,11 @@ public class Base extends de.haumacher.msgbuf.data.AbstractDataObject implements
 	 */
 	protected Base() {
 		super();
+	}
+
+	/** The type code of this instance. */
+	public TypeKind kind() {
+		return TypeKind.BASE;
 	}
 
 	public final java.util.List<String> getNames() {
@@ -512,6 +532,20 @@ public class Base extends de.haumacher.msgbuf.data.AbstractDataObject implements
 
 	/** Reads a new instance from the given reader. */
 	public static test.xmllists.nointerfaces.data.Base readBase(de.haumacher.msgbuf.json.JsonReader in) throws java.io.IOException {
+		if (in.peek() == de.haumacher.msgbuf.json.JsonToken.BEGIN_ARRAY) {
+			// A value of a subtype with its type.
+			test.xmllists.nointerfaces.data.Base result;
+			in.beginArray();
+			String type = in.nextString();
+			switch (type) {
+				case Base.BASE__TYPE: result = test.xmllists.nointerfaces.data.Base.readBase(in); break;
+				case Derived.DERIVED__TYPE: result = test.xmllists.nointerfaces.data.Derived.readDerived(in); break;
+				default: in.skipValue(); result = null; break;
+			}
+			in.endArray();
+			return result;
+		}
+
 		test.xmllists.nointerfaces.data.Base result = new test.xmllists.nointerfaces.data.Base();
 		result.readContent(in);
 		return result;
@@ -635,9 +669,20 @@ public class Base extends de.haumacher.msgbuf.data.AbstractDataObject implements
 		}
 	}
 
+	/** The binary identifier for this concrete type in the polymorphic {@link test.xmllists.nointerfaces.data.Base} hierarchy. */
+	public int typeId() {
+		return BASE__TYPE_ID;
+	}
+
 	@Override
 	public final void writeTo(de.haumacher.msgbuf.binary.DataWriter out) throws java.io.IOException {
 		out.beginObject();
+		int typeId = typeId();
+		if (typeId != BASE__TYPE_ID) {
+			// A subtype.
+			out.name(0);
+			out.value(typeId);
+		}
 		writeFields(out);
 		out.endObject();
 	}
@@ -713,7 +758,19 @@ public class Base extends de.haumacher.msgbuf.data.AbstractDataObject implements
 	/** Reads a new instance from the given reader. */
 	public static test.xmllists.nointerfaces.data.Base readBase(de.haumacher.msgbuf.binary.DataReader in) throws java.io.IOException {
 		in.beginObject();
-		test.xmllists.nointerfaces.data.Base result = test.xmllists.nointerfaces.data.Base.readBase_Content(in);
+		test.xmllists.nointerfaces.data.Base result;
+		int field = in.hasNext() ? in.nextName() : -1;
+		if (field == 0) {
+			int type = in.nextInt();
+			switch (type) {
+				case test.xmllists.nointerfaces.data.Base.BASE__TYPE_ID: result = test.xmllists.nointerfaces.data.Base.readBase_Content(in); break;
+				case test.xmllists.nointerfaces.data.Derived.DERIVED__TYPE_ID: result = test.xmllists.nointerfaces.data.Derived.readDerived_Content(in); break;
+				default: result = null; while (in.hasNext()) { in.nextName(); in.skipValue(); }
+			}
+		} else {
+			// A value of exactly this type.
+			result = test.xmllists.nointerfaces.data.Base.readBase_Content(in, field);
+		}
 		in.endObject();
 		return result;
 	}
@@ -721,6 +778,16 @@ public class Base extends de.haumacher.msgbuf.data.AbstractDataObject implements
 	/** Helper for creating an object of type {@link test.xmllists.nointerfaces.data.Base} from a polymorphic composition. */
 	public static test.xmllists.nointerfaces.data.Base readBase_Content(de.haumacher.msgbuf.binary.DataReader in) throws java.io.IOException {
 		test.xmllists.nointerfaces.data.Base result = new Base();
+		result.readContent(in);
+		return result;
+	}
+
+	/** Helper for creating an object of type {@link test.xmllists.nointerfaces.data.Base}, if the name of its first field has already been read (negative, if there is no field). */
+	public static test.xmllists.nointerfaces.data.Base readBase_Content(de.haumacher.msgbuf.binary.DataReader in, int field) throws java.io.IOException {
+		test.xmllists.nointerfaces.data.Base result = new Base();
+		if (field >= 0) {
+			result.readField(in, field);
+		}
 		result.readContent(in);
 		return result;
 	}
@@ -935,6 +1002,71 @@ public class Base extends de.haumacher.msgbuf.data.AbstractDataObject implements
 	public static Base readBase_XmlContent(javax.xml.stream.XMLStreamReader in) throws javax.xml.stream.XMLStreamException {
 		Base result = new Base();
 		result.readContentXml(in);
+		return result;
+	}
+
+	/** Reads a {@link test.xmllists.nointerfaces.data.Base} or a value of a subtype from the currently open element, whose name is the type of the value. */
+	public static Base readBase_XmlElement(javax.xml.stream.XMLStreamReader in) throws javax.xml.stream.XMLStreamException {
+		switch (in.getLocalName()) {
+			case Base.BASE__XML_ELEMENT: {
+				return test.xmllists.nointerfaces.data.Base.readBase_XmlContent(in);
+			}
+
+			case Derived.DERIVED__XML_ELEMENT: {
+				return test.xmllists.nointerfaces.data.Derived.readDerived_XmlContent(in);
+			}
+
+			default: {
+				internalSkipUntilMatchingEndElement(in);
+				return null;
+			}
+		}
+	}
+
+	/** Reads the value of a field of type {@link test.xmllists.nointerfaces.data.Base} from the currently open element, which contains either the properties of the value, or an element with the name of a subtype. */
+	public static Base readBase_XmlField(javax.xml.stream.XMLStreamReader in) throws javax.xml.stream.XMLStreamException {
+		Base result = new Base();
+		int attributes = in.getAttributeCount();
+		for (int n = 0; n < attributes; n++) {
+			result.readFieldXmlAttribute(in.getAttributeLocalName(n), in.getAttributeValue(n));
+		}
+		if (in.nextTag() == javax.xml.stream.XMLStreamConstants.END_ELEMENT) {
+			return result;
+		}
+
+		if (attributes == 0) {
+			switch (in.getLocalName()) {
+				case Derived.DERIVED__XML_ELEMENT: {
+					Base value = test.xmllists.nointerfaces.data.Derived.readDerived_XmlContent(in);
+					internalSkipUntilMatchingEndElement(in);
+					return value;
+				}
+
+				case "names":
+				case "values":
+				case "other":
+				case "optional":
+				case "modes":
+				case "numbers":
+				case "caption":
+				// A property of a value of exactly this type.
+				break;
+
+				default: {
+					internalSkipUntilMatchingEndElement(in);
+					if (in.nextTag() == javax.xml.stream.XMLStreamConstants.END_ELEMENT) {
+						// The only element, a value of an unknown type.
+						return null;
+					}
+					// An unknown property of a value of exactly this type.
+					break;
+				}
+			}
+		}
+
+		do {
+			result.readFieldXmlElement(in, in.getLocalName());
+		} while (in.nextTag() == javax.xml.stream.XMLStreamConstants.START_ELEMENT);
 		return result;
 	}
 

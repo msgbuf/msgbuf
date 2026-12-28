@@ -70,6 +70,14 @@ public class TestHierarchyClashes extends TestCase {
 				+ " Give one of the messages a distinct identifier with @XmlName, or rename it.",
 			prefix + "message 'reject.hierarchy.protocol.Line' of '" + file + "' and message 'reject.hierarchy.protocol.Arc' of '"
 				+ file + "' have the same binary type ID '7'" + readers
+				+ " Give one of the messages a distinct identifier with @type_id.",
+			file + ": In the hierarchy of 'reject.hierarchy.protocol.Plain', message 'reject.hierarchy.protocol.Plain1' of '"
+				+ file + "' and message 'reject.hierarchy.protocol.Plain2' of '" + file + "' have the same type ID 'x' and the"
+				+ " same XML element name 'x', so that the readers of 'reject.hierarchy.protocol.Plain' cannot distinguish them."
+				+ " Give one of the messages a distinct identifier with @Name or @XmlName, or rename it.",
+			file + ": In the hierarchy of 'reject.hierarchy.protocol.Numbered', message 'reject.hierarchy.protocol.Numbered' of '"
+				+ file + "' and message 'reject.hierarchy.protocol.Numbered1' of '" + file + "' have the same binary type ID '3',"
+				+ " so that the readers of 'reject.hierarchy.protocol.Numbered' cannot distinguish them."
 				+ " Give one of the messages a distinct identifier with @type_id."),
 			reject("protocol.proto"));
 	}

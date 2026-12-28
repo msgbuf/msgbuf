@@ -4,6 +4,25 @@ package test.openworld.deep.base;
  * A nested OpenWorld hierarchy with an abstract intermediate.
  */
 public interface Habitat extends de.haumacher.msgbuf.data.DataObject, de.haumacher.msgbuf.observer.Observable, de.haumacher.msgbuf.xml.XmlSerializable {
+
+	/** Type codes for the {@link test.openworld.deep.base.Habitat} hierarchy. */
+	public enum TypeKind {
+
+		/** Type literal for {@link test.openworld.deep.base.Habitat}. */
+		HABITAT,
+		;
+
+	}
+
+	/** Registry for dynamically registered subtypes. */
+	static final java.util.Map<String, de.haumacher.msgbuf.data.Factory<? extends test.openworld.deep.base.Habitat>> REGISTRY = new java.util.HashMap<>();
+
+	/**
+	 * Registers a subtype factory for polymorphic deserialization.
+	 */
+	static void register(String typeId, de.haumacher.msgbuf.data.Factory<? extends test.openworld.deep.base.Habitat> factory) {
+		REGISTRY.put(typeId, factory);
+	}
 	public interface Plant extends de.haumacher.msgbuf.data.DataObject, de.haumacher.msgbuf.observer.Observable, de.haumacher.msgbuf.xml.XmlSerializable {
 
 		/** Type codes for the {@link test.openworld.deep.base.Habitat.Plant} hierarchy. */
@@ -177,6 +196,30 @@ public interface Habitat extends de.haumacher.msgbuf.data.DataObject, de.haumach
 
 		/** Reads a new instance from the given reader. */
 		static test.openworld.deep.base.Habitat.Birch readBirch(de.haumacher.msgbuf.json.JsonReader in) throws java.io.IOException {
+			if (in.peek() == de.haumacher.msgbuf.json.JsonToken.BEGIN_ARRAY) {
+				// A value of a subtype with its type.
+				test.openworld.deep.base.Habitat.Birch result;
+				in.beginArray();
+				String type = in.nextString();
+				switch (type) {
+					case test.openworld.deep.base.Habitat.Birch.BIRCH__TYPE: result = test.openworld.deep.base.Habitat.Birch.readBirch(in); break;
+					default: {
+						de.haumacher.msgbuf.data.TypeRegistryLoader.ensureLoaded();
+						de.haumacher.msgbuf.data.Factory<? extends test.openworld.deep.base.Habitat.Plant> factory = test.openworld.deep.base.Habitat.Plant.REGISTRY.get(type);
+						test.openworld.deep.base.Habitat.Plant instance = factory == null ? null : factory.create();
+						if (instance instanceof test.openworld.deep.base.Habitat.Birch) {
+							result = (test.openworld.deep.base.Habitat.Birch) instance;
+							result.readContent(in);
+						} else {
+							in.skipValue();
+							result = null;
+						}
+					} break;
+				}
+				in.endArray();
+				return result;
+			}
+
 			test.openworld.deep.base.impl.Habitat_Impl.Birch_Impl result = new test.openworld.deep.base.impl.Habitat_Impl.Birch_Impl();
 			result.readContent(in);
 			return result;
@@ -205,6 +248,9 @@ public interface Habitat extends de.haumacher.msgbuf.data.DataObject, de.haumach
 
 	/** @see #getPlants() */
 	String PLANTS__PROP = "plants";
+
+	/** The type code of this instance. */
+	TypeKind kind();
 
 	test.openworld.deep.base.Habitat.Tree getTallest();
 
@@ -243,9 +289,42 @@ public interface Habitat extends de.haumacher.msgbuf.data.DataObject, de.haumach
 
 	/** Reads a new instance from the given reader. */
 	static test.openworld.deep.base.Habitat readHabitat(de.haumacher.msgbuf.json.JsonReader in) throws java.io.IOException {
+		if (in.peek() == de.haumacher.msgbuf.json.JsonToken.BEGIN_ARRAY) {
+			// A value of a subtype with its type.
+			test.openworld.deep.base.Habitat result;
+			in.beginArray();
+			String type = in.nextString();
+			switch (type) {
+				case Habitat.HABITAT__TYPE: result = test.openworld.deep.base.Habitat.readHabitat(in); break;
+				default: {
+					de.haumacher.msgbuf.data.TypeRegistryLoader.ensureLoaded();
+					de.haumacher.msgbuf.data.Factory<? extends test.openworld.deep.base.Habitat> factory = test.openworld.deep.base.Habitat.REGISTRY.get(type);
+					if (factory != null) {
+						result = factory.create();
+						result.readContent(in);
+					} else {
+						in.skipValue();
+						result = null;
+					}
+				} break;
+			}
+			in.endArray();
+			return result;
+		}
+
 		test.openworld.deep.base.impl.Habitat_Impl result = new test.openworld.deep.base.impl.Habitat_Impl();
 		result.readContent(in);
 		return result;
+	}
+
+	/** Registry for dynamically registered subtypes by their XML element names. */
+	static final java.util.Map<String, de.haumacher.msgbuf.data.Factory<? extends test.openworld.deep.base.Habitat>> XML_REGISTRY = new java.util.HashMap<>();
+
+	/**
+	 * Registers a subtype factory for reading elements with the given name in XML format.
+	 */
+	static void registerXml(String elementName, de.haumacher.msgbuf.data.Factory<? extends test.openworld.deep.base.Habitat> factory) {
+		XML_REGISTRY.put(elementName, factory);
 	}
 
 	/** Creates a new {@link Habitat} and reads properties from the content (attributes and inner tags) of the currently open element in the given {@link javax.xml.stream.XMLStreamReader}. */

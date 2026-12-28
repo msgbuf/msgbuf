@@ -1,0 +1,41 @@
+syntax = "msgbuf";
+
+package test.subtypes.openworld.ext;
+
+import "../base/base.proto";
+
+/** Extends the concrete root of the other file. */
+message ExtR extends test.subtypes.openworld.base.R {
+	int32 x;
+}
+
+/** Extends an abstract message below the concrete root. */
+message ExtA extends test.subtypes.openworld.base.A {
+	int32 y;
+}
+
+/** An abstract message below an extension. */
+abstract message ExtB extends ExtR {
+	string z;
+}
+
+message ExtD extends ExtB {
+}
+
+/** Extends a concrete message below an abstract root. */
+message ExtK extends test.subtypes.openworld.base.K {
+	int32 v;
+}
+
+message ExtLone extends test.subtypes.openworld.base.Lone {
+	int32 w;
+}
+
+/** References to messages of both files, in a file without OpenWorld option. */
+message ExtHolder {
+	@Nullable test.subtypes.openworld.base.R r;
+	@Nullable test.subtypes.openworld.base.Lone lone;
+	@Nullable ExtR extR;
+	@Nullable ExtB extB;
+	repeated ExtR extRList;
+}

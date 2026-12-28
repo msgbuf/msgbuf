@@ -150,8 +150,19 @@ public class A_Impl extends de.haumacher.msgbuf.data.AbstractDataObject implemen
 	}
 
 	@Override
+	public int typeId() {
+		return A__TYPE_ID;
+	}
+
+	@Override
 	public final void writeTo(de.haumacher.msgbuf.binary.DataWriter out) throws java.io.IOException {
 		out.beginObject();
+		int typeId = typeId();
+		if (typeId != A__TYPE_ID) {
+			// A subtype.
+			out.name(0);
+			out.value(typeId);
+		}
 		writeFields(out);
 		out.endObject();
 	}
@@ -171,6 +182,16 @@ public class A_Impl extends de.haumacher.msgbuf.data.AbstractDataObject implemen
 	/** Helper for creating an object of type {@link test.transientprops.data.A} from a polymorphic composition. */
 	public static test.transientprops.data.A readA_Content(de.haumacher.msgbuf.binary.DataReader in) throws java.io.IOException {
 		test.transientprops.data.impl.A_Impl result = new A_Impl();
+		result.readContent(in);
+		return result;
+	}
+
+	/** Helper for creating an object of type {@link test.transientprops.data.A}, if the name of its first field has already been read (negative, if there is no field). */
+	public static test.transientprops.data.A readA_Content(de.haumacher.msgbuf.binary.DataReader in, int field) throws java.io.IOException {
+		test.transientprops.data.impl.A_Impl result = new A_Impl();
+		if (field >= 0) {
+			result.readField(in, field);
+		}
 		result.readContent(in);
 		return result;
 	}
@@ -228,6 +249,75 @@ public class A_Impl extends de.haumacher.msgbuf.data.AbstractDataObject implemen
 	public static A_Impl readA_XmlContent(javax.xml.stream.XMLStreamReader in) throws javax.xml.stream.XMLStreamException {
 		A_Impl result = new A_Impl();
 		result.readContentXml(in);
+		return result;
+	}
+
+	/** Reads a {@link test.transientprops.data.A} or a value of a subtype from the currently open element, whose name is the type of the value. */
+	public static A_Impl readA_XmlElement(javax.xml.stream.XMLStreamReader in) throws javax.xml.stream.XMLStreamException {
+		switch (in.getLocalName()) {
+			case A_Impl.A__XML_ELEMENT: {
+				return test.transientprops.data.impl.A_Impl.readA_XmlContent(in);
+			}
+
+			case B_Impl.B__XML_ELEMENT: {
+				return test.transientprops.data.impl.B_Impl.readB_XmlContent(in);
+			}
+
+			case C_Impl.C__XML_ELEMENT: {
+				return test.transientprops.data.impl.C_Impl.readC_XmlContent(in);
+			}
+
+			default: {
+				internalSkipUntilMatchingEndElement(in);
+				return null;
+			}
+		}
+	}
+
+	/** Reads the value of a field of type {@link test.transientprops.data.A} from the currently open element, which contains either the properties of the value, or an element with the name of a subtype. */
+	public static A_Impl readA_XmlField(javax.xml.stream.XMLStreamReader in) throws javax.xml.stream.XMLStreamException {
+		A_Impl result = new A_Impl();
+		int attributes = in.getAttributeCount();
+		for (int n = 0; n < attributes; n++) {
+			result.readFieldXmlAttribute(in.getAttributeLocalName(n), in.getAttributeValue(n));
+		}
+		if (in.nextTag() == javax.xml.stream.XMLStreamConstants.END_ELEMENT) {
+			return result;
+		}
+
+		if (attributes == 0) {
+			switch (in.getLocalName()) {
+				case B_Impl.B__XML_ELEMENT: {
+					A_Impl value = test.transientprops.data.impl.B_Impl.readB_XmlContent(in);
+					internalSkipUntilMatchingEndElement(in);
+					return value;
+				}
+
+				case C_Impl.C__XML_ELEMENT: {
+					A_Impl value = test.transientprops.data.impl.C_Impl.readC_XmlContent(in);
+					internalSkipUntilMatchingEndElement(in);
+					return value;
+				}
+
+				case "x-1":
+				// A property of a value of exactly this type.
+				break;
+
+				default: {
+					internalSkipUntilMatchingEndElement(in);
+					if (in.nextTag() == javax.xml.stream.XMLStreamConstants.END_ELEMENT) {
+						// The only element, a value of an unknown type.
+						return null;
+					}
+					// An unknown property of a value of exactly this type.
+					break;
+				}
+			}
+		}
+
+		do {
+			result.readFieldXmlElement(in, in.getLocalName());
+		} while (in.nextTag() == javax.xml.stream.XMLStreamConstants.START_ELEMENT);
 		return result;
 	}
 

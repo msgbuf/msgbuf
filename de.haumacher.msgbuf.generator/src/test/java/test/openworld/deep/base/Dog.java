@@ -30,6 +30,30 @@ public interface Dog extends test.openworld.deep.base.Animal {
 
 	/** Reads a new instance from the given reader. */
 	static test.openworld.deep.base.Dog readDog(de.haumacher.msgbuf.json.JsonReader in) throws java.io.IOException {
+		if (in.peek() == de.haumacher.msgbuf.json.JsonToken.BEGIN_ARRAY) {
+			// A value of a subtype with its type.
+			test.openworld.deep.base.Dog result;
+			in.beginArray();
+			String type = in.nextString();
+			switch (type) {
+				case Dog.DOG__TYPE: result = test.openworld.deep.base.Dog.readDog(in); break;
+				default: {
+					de.haumacher.msgbuf.data.TypeRegistryLoader.ensureLoaded();
+					de.haumacher.msgbuf.data.Factory<? extends test.openworld.deep.base.Animal> factory = test.openworld.deep.base.Animal.REGISTRY.get(type);
+					test.openworld.deep.base.Animal instance = factory == null ? null : factory.create();
+					if (instance instanceof test.openworld.deep.base.Dog) {
+						result = (test.openworld.deep.base.Dog) instance;
+						result.readContent(in);
+					} else {
+						in.skipValue();
+						result = null;
+					}
+				} break;
+			}
+			in.endArray();
+			return result;
+		}
+
 		test.openworld.deep.base.impl.Dog_Impl result = new test.openworld.deep.base.impl.Dog_Impl();
 		result.readContent(in);
 		return result;

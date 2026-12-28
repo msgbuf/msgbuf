@@ -95,51 +95,25 @@ public class DartClassGenerator extends AbstractDartGenerator {
 					nl();
 					
 					line("json.expectArray();");
-					{
-						line("if (!json.hasNext()) {");
-						{
-							line("return null;");
-						}
-						line("}");
-						nl();
-
-						line("switch (json.expectString()) {");
-						{
-							for (MessageDef specialization : Util.concreteTransitiveSpecializations(_def)) {
-								line("case " + jsonTypeIdLiteral(specialization) + ": result = " + typeName(specialization) + "(); break;");
-							}
-							line("default: result = null;");
-						}
-						line("}");
-						nl();
-						
-						line("if (!json.hasNext() || json.tryNull()) {");
-						{
-							line("return null;");
-						}
-						line("}");
-						nl();
-						
-						line("if (result == null) {");
-						{
-							line("json.skipAnyValue();");
-						}
-						line("} else {");
-						{
-							line("result._readContent(json);");
-						}
-						line("}");
-					}
-					line("json.endArray();");
-					nl();
-					
-					line("return result;");
+					readTyped();
 				}
 				line("}");
 				nl();
 			} else {
-				line("static " + typeName + " read(JsonReader json) {");
+				boolean hasSubtypes = !_def.getSpecializations().isEmpty();
+				line("static " + typeName + (hasSubtypes ? "?" : "") + " read(JsonReader json) {");
 				{
+					if (hasSubtypes) {
+						line("if (json.tryArray()) {");
+						{
+							line("// A value of a subtype with its type.");
+							line(typeName + "? result;");
+							nl();
+							readTyped();
+						}
+						line("}");
+						nl();
+					}
 					line(typeName + " result = " + typeName + "();");
 					line("result._readContent(json);");
 					line("return result;");
@@ -217,7 +191,9 @@ public class DartClassGenerator extends AbstractDartGenerator {
 				nl();
 			} 
 
-			if (_def.getExtendedDef() != null) {
+			// Note: Only an abstract type has a visitor. A type below a concrete type is visited as its
+			// generalization.
+			if (_def.getExtendedDef() != null && _def.getExtendedDef().isAbstract()) {
 				String impl = _def.isAbstract() ? 
 					visitMethod(_def) + "(v, arg)" :
 					"v." + DartCoding.visitCaseMethod(_def) + "(this, arg)" ;
@@ -229,6 +205,56 @@ public class DartClassGenerator extends AbstractDartGenerator {
 		} 
 		line("}");
 		nl();
+	}
+
+	/**
+	 * Generates code reading a value with its type from an already opened JSON array to the variable
+	 * <code>result</code> and returning it.
+	 */
+	private void readTyped() {
+		{
+			line("if (!json.hasNext()) {");
+			{
+				line("return null;");
+			}
+			line("}");
+			nl();
+
+			line("switch (json.expectString()) {");
+			{
+				List<MessageDef> types = Util.concreteTransitiveSpecializations(_def);
+				if (!_def.isAbstract()) {
+					types.add(0, _def);
+				}
+				for (MessageDef specialization : types) {
+					line("case " + jsonTypeIdLiteral(specialization) + ": result = " + typeName(specialization) + "(); break;");
+				}
+				line("default: result = null;");
+			}
+			line("}");
+			nl();
+			
+			line("if (!json.hasNext() || json.tryNull()) {");
+			{
+				line("return null;");
+			}
+			line("}");
+			nl();
+			
+			line("if (result == null) {");
+			{
+				line("json.skipAnyValue();");
+			}
+			line("} else {");
+			{
+				line("result._readContent(json);");
+			}
+			line("}");
+		}
+		line("json.endArray();");
+		nl();
+		
+		line("return result;");
 	}
 
 	private String nullableModifier(Field field) {

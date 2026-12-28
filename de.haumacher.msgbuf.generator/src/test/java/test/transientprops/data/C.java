@@ -18,6 +18,9 @@ public interface C extends test.transientprops.data.B {
 	/** @see #getZ2() */
 	String Z_2__PROP = "z2";
 
+	/** Identifier for the {@link test.transientprops.data.C} type in binary format. */
+	static final int C__TYPE_ID = 3;
+
 	/** Identifier for the property {@link #getZ1()} in binary format. */
 	static final int Z_1__ID = 5;
 

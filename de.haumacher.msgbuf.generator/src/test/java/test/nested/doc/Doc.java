@@ -157,7 +157,7 @@ public interface Doc extends de.haumacher.msgbuf.data.DataObject, de.haumacher.m
 					case test.nested.doc.Doc.Sec.Para.PARA__TYPE_ID: result = test.nested.doc.impl.Doc_Impl.Sec_Impl.Para_Impl.readPara_Content(in); break;
 					case test.nested.doc.Doc.Sec.Case.CASE__TYPE_ID: result = test.nested.doc.impl.Doc_Impl.Sec_Impl.Case_Impl.readCase_Content(in); break;
 					case test.nested.doc.Figure.FIGURE__TYPE_ID: result = test.nested.doc.impl.Figure_Impl.readFigure_Content(in); break;
-					default: result = null; while (in.hasNext()) {in.skipValue(); }
+					default: result = null; while (in.hasNext()) { in.nextName(); in.skipValue(); }
 				}
 				in.endObject();
 				return result;
@@ -234,7 +234,7 @@ public interface Doc extends de.haumacher.msgbuf.data.DataObject, de.haumacher.m
 					case test.nested.doc.Doc.Sec.Para.PARA__TYPE_ID: result = test.nested.doc.impl.Doc_Impl.Sec_Impl.Para_Impl.readPara_Content(in); break;
 					case test.nested.doc.Doc.Sec.Case.CASE__TYPE_ID: result = test.nested.doc.impl.Doc_Impl.Sec_Impl.Case_Impl.readCase_Content(in); break;
 					case test.nested.doc.Figure.FIGURE__TYPE_ID: result = test.nested.doc.impl.Figure_Impl.readFigure_Content(in); break;
-					default: result = null; while (in.hasNext()) {in.skipValue(); }
+					default: result = null; while (in.hasNext()) { in.nextName(); in.skipValue(); }
 				}
 				in.endObject();
 				return result;

@@ -154,6 +154,11 @@ public class C_Impl extends test.transientprops.data.impl.B_Impl implements test
 	}
 
 	@Override
+	public int typeId() {
+		return C__TYPE_ID;
+	}
+
+	@Override
 	protected void writeFields(de.haumacher.msgbuf.binary.DataWriter out) throws java.io.IOException {
 		super.writeFields(out);
 		out.name(Z_1__ID);
@@ -165,6 +170,13 @@ public class C_Impl extends test.transientprops.data.impl.B_Impl implements test
 		test.transientprops.data.impl.C_Impl result = new C_Impl();
 		result.readContent(in);
 		return result;
+	}
+
+	/** Helper for writing a value of a field of type {@link test.transientprops.data.C}, with type ID only for a value of a subtype. */
+	public static void writeC_Content(de.haumacher.msgbuf.binary.DataWriter out, test.transientprops.data.C value) throws java.io.IOException {
+		out.beginObject();
+		((C_Impl) value).writeFields(out);
+		out.endObject();
 	}
 
 	@Override

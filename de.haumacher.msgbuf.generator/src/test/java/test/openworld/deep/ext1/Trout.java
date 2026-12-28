@@ -33,6 +33,30 @@ public interface Trout extends test.openworld.deep.ext1.Fish {
 
 	/** Reads a new instance from the given reader. */
 	static test.openworld.deep.ext1.Trout readTrout(de.haumacher.msgbuf.json.JsonReader in) throws java.io.IOException {
+		if (in.peek() == de.haumacher.msgbuf.json.JsonToken.BEGIN_ARRAY) {
+			// A value of a subtype with its type.
+			test.openworld.deep.ext1.Trout result;
+			in.beginArray();
+			String type = in.nextString();
+			switch (type) {
+				case Trout.TROUT__TYPE: result = test.openworld.deep.ext1.Trout.readTrout(in); break;
+				default: {
+					de.haumacher.msgbuf.data.TypeRegistryLoader.ensureLoaded();
+					de.haumacher.msgbuf.data.Factory<? extends test.openworld.deep.base.Animal> factory = test.openworld.deep.base.Animal.REGISTRY.get(type);
+					test.openworld.deep.base.Animal instance = factory == null ? null : factory.create();
+					if (instance instanceof test.openworld.deep.ext1.Trout) {
+						result = (test.openworld.deep.ext1.Trout) instance;
+						result.readContent(in);
+					} else {
+						in.skipValue();
+						result = null;
+					}
+				} break;
+			}
+			in.endArray();
+			return result;
+		}
+
 		test.openworld.deep.ext1.impl.Trout_Impl result = new test.openworld.deep.ext1.impl.Trout_Impl();
 		result.readContent(in);
 		return result;

@@ -9,7 +9,7 @@
  * @packageDocumentation
  */
 
-import type { ChangeJson, EventJson } from '../base/base';
+import type { ChangeJson, EventJson, UpdateJson } from '../base/base';
 
 /**
  * Specialization of the intermediate of another file.
@@ -99,6 +99,16 @@ export function tagAlert(self: AlertJson): ['Alert', AlertJson] {
  */
 export interface OuterJson {
 	notices: AnyNoticeJson[];
+
+	/**
+	 * A concrete type of an open file.
+	 */
+	updates: Array<UpdateJson | [string, UpdateJson]>;
+
+	/**
+	 * A concrete type of this file, which is not open.
+	 */
+	alert?: AlertJson;
 }
 
 export namespace OuterJson {
